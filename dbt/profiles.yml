@@ -1,0 +1,7 @@
+million_song:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '/opt/airflow/data/million_song.db'
+      schema: 'warehouse'  # This is the schema where your models will be created

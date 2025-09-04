@@ -1,0 +1,6 @@
+name: 'million_song'
+
+models:
+  million_song:
+    warehouse:
+      materialized: table
