@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: staging
+    tables:
+      - name: analysis_songs
+        description: Raw data from analysis_songs table.
+
+      - name: metadata_songs
+        description: Raw data from metadata_songs table.
+
+      - name: metadata_users
+        description: Raw data from metadata_users table (user play counts).
+
+      - name: musicbrainz_songs
+        description: Raw data from musicbrainz_songs table.

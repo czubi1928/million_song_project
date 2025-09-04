@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.env" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/million_song_project.iml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/assets/images/data_warehouse_design.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/airflow/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/airflow/config/airflow.cfg" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/airflow/plugins/.gitkeep" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/superset/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/superset/superset-init.sh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/superset/superset_config.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dags/million_song/million_song_dag.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/extract.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/load.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/dbt_project.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/one_big_table.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/sources.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/packages.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dbt/profiles.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/notes.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/conftest.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/pytest.ini" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/tests/test_warehouse.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="30aEzCx2T7MS3JnaqrhDS1cSq4c" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.tests.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.testy.executor&quot;: &quot;Debug&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/containers/superset&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\superset" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\nginx" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models\warehouse" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\tests" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\logs\airflow" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\config" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models\warehouse" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-4c141bd692a7-e2d783800521-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-251.26927.90" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="" />
+      <created>1753857565163</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1753857565163</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/utils/main.py</url>
+          <line>61</line>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/utils/etl.py</url>
+          <line>146</line>
+          <option name="timeStamp" value="5" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+</project>

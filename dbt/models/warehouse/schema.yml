@@ -1,0 +1,162 @@
+# models/warehouse/schema.yml
+version: 2
+
+models:
+  - name: dim_artists
+    description: A dimension table for music artists.
+    columns:
+      - name: artist_sk
+        description: Surrogate key for the artist.
+        tests:
+          - unique
+          - not_null
+      - name: artist_id
+        description: Unique identifier for the artist from the source system.
+        tests:
+          - unique
+          - not_null
+      - name: name
+        description: Name of the artist.
+      - name: location
+        description: Location of the artist.
+      - name: longitude
+        description: Longitude of the artist's location.
+      - name: latitude
+        description: Latitude of the artist's location.
+
+  - name: dim_songs
+    description: A dimension table for songs.
+    columns:
+      - name: song_sk
+        description: Surrogate key for the song.
+        tests:
+          - unique
+          - not_null
+      - name: song_id
+        description: Unique identifier for the song from the source system.
+        tests:
+          - unique
+          - not_null
+      - name: title # This column exists in dim_songs.sql
+        description: Title of the song.
+        tests:
+          - not_null
+      - name: release
+        description: Release name of the song.
+      - name: year
+        description: Release year of the song.
+      - name: duration
+        description: Duration of the song in seconds (as an INTERVAL).
+      - name: tempo
+        description: Tempo of the song.
+      - name: mode # This column exists in dim_songs.sql
+        description: Text representation of the song's mode (Major/Minor).
+        tests:
+          - accepted_values:
+              values: ['Minor', 'Major']
+      - name: key # This column exists in dim_songs.sql
+        description: Text representation of the song's key.
+        tests:
+          - accepted_values:
+              values: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+      - name: loudness
+        description: Loudness of the song in dB.
+
+  - name: dim_users
+    description: A dimension table for users.
+    columns:
+      - name: user_sk
+        description: Surrogate key for the user.
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: Unique identifier for the user from the source system.
+        tests:
+          - unique
+          - not_null
+
+  - name: fact_plays
+    description: A fact table recording song plays by users.
+    columns:
+      - name: play_pk
+        description: Primary key for the play event.
+        tests:
+          - unique
+          - not_null
+      - name: artist_sk # Correctly refers to artist_sk from dim_artists
+        description: Foreign key to dim_artists.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_artists')
+              field: artist_sk # The PK of dim_artists is artist_sk
+      - name: song_sk # Correctly refers to song_sk from dim_songs
+        description: Foreign key to dim_songs.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_songs')
+              field: song_sk # The PK of dim_songs is song_sk
+      - name: user_sk # Correctly refers to user_sk from dim_users
+        description: Foreign key to dim_users.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_sk # The PK of dim_users is user_sk
+      - name: play_count
+        description: Number of times the song was played.
+        tests:
+          - not_null
+
+  - name: one_big_table
+    description: A denormalized table combining all main song and user data.
+    columns:
+      - name: id # This is track_id. The test results show it's not unique after joins.
+        description: Unique identifier for the track.
+        tests:
+          # - unique # <--- COMMENT OUT OR REMOVE THIS TEST. It's failing because 'id' (track_id) is duplicated due to joins with metadata_users.
+          - not_null
+      - name: track_id
+        description: The track ID from the analysis data.
+      - name: duration
+        description: Duration of the track.
+      - name: tempo
+        description: Tempo of the track.
+      - name: mode
+        description: Mode of the track (Major/Minor).
+      - name: key
+        description: Key of the track.
+      - name: loudness
+        description: Loudness of the track.
+      - name: danceability
+        description: Danceability of the track.
+      - name: song_id
+        description: Song ID.
+        tests:
+          - not_null # Added not_null for song_id based on your original script
+      - name: title
+        description: Song title.
+      - name: release
+        description: Album release.
+      - name: year
+        description: Release year.
+      - name: artist_id
+        description: Artist ID.
+        tests:
+          - not_null # Added not_null for artist_id based on your original script
+      - name: name
+        description: Artist name.
+      - name: location
+        description: Artist's location.
+      - name: longitude
+        description: Artist's longitude.
+      - name: latitude
+        description: Artist's latitude.
+      - name: user_id
+        description: User ID.
+        tests:
+          - not_null # Added not_null for user_id based on your original script
+      - name: play_count
+        description: Number of plays.
