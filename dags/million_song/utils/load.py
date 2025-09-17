@@ -265,7 +265,6 @@ def _transform_and_load_song_data(conn: DuckDBPyConnection, files: list, dataset
 
     :return: None
     """
-    # TODO: Group logs in Airflow
     logger.info('Starting processing of song dataset files...')
 
     for file in files:
@@ -333,11 +332,12 @@ def _transform_and_load_user_data(conn: DuckDBPyConnection, file: list, schema_n
         logger.error(f'An error occurred while processing the {file} file: {e}')
 
 
-def load(database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
+def load(client, database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
          user_data_table_name: str, user_data_columns_name: list) -> None:
     """
     Load the "Million Song" dataset into the data warehouse.
 
+    :param client:
     :param database_path: The path to the DuckDB database file where the dataset will be loaded.
     :param raw_data_dir: The directory where the raw data files are located.
     :param datasets: A list of dataset names to be processed. If empty, all datasets will be processed.
@@ -360,7 +360,6 @@ def load(database_path: str, raw_data_dir: str, datasets: list, schema_name: str
         return
 
     # Create database structure
-    # TODO: SDC logic later (maybe)
     created = _create_database_structure(conn, schema_name)
 
     if created:

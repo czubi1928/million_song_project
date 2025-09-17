@@ -1,17 +1,12 @@
-"""
-## ETL DAG for the Million Song Dataset using DuckDB.
-
-This DAG downloads, extracts, loads, and transforms the Million Song Dataset,
-storing the data in a DuckDB database. The pipeline is modular and uses Airflow tasks
-to orchestrate each step of the ETL process.
-"""
-
+import logging
 # --- Imports ---
 import os
 import sys
 
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
+
+logger = logging.getLogger(__name__)
 
 # --- Directory Configuration ---
 # Determine the base directory where the DAGs folder resides
@@ -29,6 +24,9 @@ RAW_DATA_DIR = os.path.join(DATA_DIR, 'raw')
 DATABASE_FILENAME = 'million_song.db'
 DATABASE_PATH = os.path.join(DATA_DIR, DATABASE_FILENAME)
 LANDING_SCHEMA_NAME = 'staging'  # Schema for raw loaded data
+
+# --- Object Storage Configuration ---
+MINIO_BUCKET_NAME = 'million-song-bucket'
 
 # --- Dataset Configuration ---
 # Datasets to download (name -> URL)
@@ -64,6 +62,7 @@ if DAG_FOLDER not in sys.path:
 
 from utils.extract import extract
 from utils.load import load
+from utils.minio_utility import MinioUtility
 
 
 # --- DAG Definition ---
@@ -72,7 +71,7 @@ from utils.load import load
     schedule='@once',  # Defines how often the DAG runs (e.g., '@daily', None, cron string)
     catchup=False,  # Set to True if you want Airflow to run for past missed schedules
     dagrun_timeout=None,
-    tags=['million-song', 'elt', 'data-processing', 'modular', 'duckdb'],
+    tags=['million-song', 'elt', 'data-processing', 'modular', 'minio', 'duckdb'],
     doc_md="""
     ### Million Song Dataset ELT Pipeline (Modular Structure)
 
@@ -94,23 +93,28 @@ from utils.load import load
     """
 )
 def million_song_dag():
-    # TODO: Extract to S3 (MinIO)
+    @task(task_id='create_minio_bucket')
+    def create_minio_bucket():
+        client = MinioUtility('s3', MINIO_BUCKET_NAME)
+        client.create_minio_bucket()
+
     @task(task_id='extract_task')
     def extract_task(raw_data_dir: str, datasets: dict):
-        extract(raw_data_dir, datasets)
+        client = MinioUtility('s3', MINIO_BUCKET_NAME)
+        extract(client, raw_data_dir, datasets)
 
-    # TODO: Apply practises from "airflow/patterns" bookmark
-    # TODO: Add for each download separate task (and for load)
     @task(task_id='load_task')
     def load_task(database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
                   user_data_table_name: str, user_data_columns_name: list):
-        load(database_path, raw_data_dir, datasets, schema_name, decoding, user_data_table_name, user_data_columns_name)
+        client = MinioUtility('s3', MINIO_BUCKET_NAME)
+        load(client, database_path, raw_data_dir, datasets, schema_name, decoding, user_data_table_name, user_data_columns_name)
 
     @task.bash(task_id='transform_task')
     def transform_task(command: str) -> str:
         return f'{command}'
 
     chain(
+        create_minio_bucket(),
         extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
         load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
                   USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),

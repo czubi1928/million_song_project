@@ -4,49 +4,29 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.env" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/million_song_project.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/assets/images/data_warehouse_design.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/airflow/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/airflow/config/airflow.cfg" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/airflow/plugins/.gitkeep" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/superset/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/superset/superset-init.sh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/containers/superset/superset_config.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dags/million_song/million_song_dag.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/extract.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/load.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/dbt_project.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/one_big_table.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/models/warehouse/sources.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/packages.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/dbt/profiles.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/notes.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/conftest.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/pytest.ini" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_warehouse.py" afterDir="false" />
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Implementint SCD Type 2">
+      <change afterPath="$PROJECT_DIR$/containers/airflow/entrypoint.sh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dags/million_song/utils/minio_utility.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/superset/superset-init.sh" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/superset-init.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dags/million_song/million_song_dag.py" beforeDir="false" afterPath="$PROJECT_DIR$/dags/million_song/million_song_dag.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/extract.py" beforeDir="false" afterPath="$PROJECT_DIR$/dags/million_song/utils/extract.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/load.py" beforeDir="false" afterPath="$PROJECT_DIR$/dags/million_song/utils/load.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/notes.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
+  <component name="ChangesViewManager" show_ignored="true" />
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
@@ -57,6 +37,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;czubi1928&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/czubi1928/million_song_project.git&quot;,
+    &quot;accountId&quot;: &quot;5de270cd-0222-4adc-9fa0-c53952ce45cf&quot;
+  }
+}</component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -68,33 +60,35 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.tests.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.testy.executor&quot;: &quot;Debug&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/containers/superset&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python._tests.executor": "Debug",
+    "Python.tests.executor": "Debug",
+    "Python.testy.executor": "Debug",
+    "Python.the_same_test_ad_up.executor": "Debug",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHELLCHECK.PATH": "C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/containers/superset",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\superset" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\nginx" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models\warehouse" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\superset" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\superset\superset_home" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\tests" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\logs\airflow" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\config" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models\warehouse" />
     </key>
   </component>
   <component name="SharedIndexes">
@@ -112,6 +106,15 @@
       <option name="presentableId" value="Default" />
       <updated>1753857565163</updated>
     </task>
+    <task id="LOCAL-00001" summary="Before implementing MinIO">
+      <option name="closed" value="true" />
+      <created>1756992516543</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1756992516543</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -124,6 +127,10 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Before implementing MinIO" />
+    <option name="LAST_COMMIT_MESSAGE" value="Before implementing MinIO" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
