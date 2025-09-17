@@ -1,14 +1,48 @@
+# TODO: Now...
+PySpark, Spark, Trino
+Snowflake, Databricks, Redshift - https://m.youtube.com/playlist?list=PL2IsFZBGM_IGiAvVZWAEKX8gg1ItnxEEb
+Create separate requirements.txt for Airflow container
+Good Exceptations (data quality checks), Grafan, observality, awslabs/deequ, great expectations
+CI/CD
+IaC
+Update README.md, how to convince everybody that my setup tools are enough/good fitting
+
+# TODO: Later...
+Group logs in Airflow
+Migrate to Cloud
+Kafka, Flink
+Iceberg
+DataFusion, Arrow, Polars
+Data Mesh
+Data Mart
+Data Modeling:
+  *   Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
+  *   Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
+  *   Dobre rozumienie normalizacji / denormalizacji i projektowania wydajnych struktur danych.
+Tests
+Find other tools in NotebookLM with presentations from DE Course
+
+# TODO: Extract to S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
+# TODO: Apply practises from "airflow/patterns" bookmark
+# TODO: Add for each download separate task (and for load)
+
+---
+
+I don't need to implement SCD
+
+---
+
 # 🎵 Music Data Warehouse & Analytics Project
 
 Build a robust data warehouse using a star schema to analyze song playback data from
 the [Million Song Dataset](http://millionsongdataset.com/). This project demonstrates data engineering skills: data
-modeling, ETL/ELT pipeline creation and analytical querying.
+modeling, ETL/ELT pipeline creation, and analytical querying.
 
 ---
 
 ## 🚀 Project Goal
 
-Model a data warehouse that transforms raw song and user data into a clean, query-friendly star schema. Enable analysts
+Model is a data warehouse that transforms raw song and user data into a clean, query-friendly star schema. Enable analysts
 to efficiently query the data for insights on music trends, user behavior, and artist popularity.
 
 ---

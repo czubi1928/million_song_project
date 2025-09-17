@@ -1,6 +1,0 @@
-# TODO: Create separate requirements.txt for Airflow container
-# TODO: Develop Minio (S3)
-# TODO: Migrate to Cloud, add Spark, Good Exceptations (data quality checks), Grafan
-# TODO: Create dashboard to visualize results
-# TODO: Tests
-# TODO: Update README.md

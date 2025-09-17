@@ -44,7 +44,7 @@ def _get_filename_from_url(url: str) -> str:
 
 def _download_dataset(url: str, name: str, path: str) -> None:
     """
-    Download particular dataset.
+    Download a particular dataset.
 
     :param url: The URL from which the dataset will be downloaded.
     :param name: The name of the dataset to be downloaded.
@@ -130,7 +130,30 @@ def _extract_dataset(name: str, folder: str, path: str) -> None:
         logger.error(f'An unexpected error occurred while extracting file: {e}')
 
 
-def _download_and_extract_dataset(raw_data_dir: str, name: str, url: str) -> None:
+def _upload_dataset(client, folder: str):
+    base_local_path_to_strip = os.path.dirname(folder)
+
+    if not base_local_path_to_strip.endswith(os.sep):
+        base_local_path_to_strip += os.sep
+
+    for root, _, files in os.walk(folder):
+        for file in files:
+            if file:
+                file_path = os.path.join(root, file)
+                # Example file_path: "/opt/airflow/data/raw/song_dataset/part1/file.csv"
+
+                # Calculate the S3 object key by making the file_path relative
+                # to the base_local_path_to_strip.
+                # os.path.relpath("/opt/airflow/data/raw/song_dataset/part1/file.csv", "/opt/airflow/data/raw/")
+                # will result in "song_dataset/part1/file.csv"
+                s3_object_name = os.path.relpath(file_path, base_local_path_to_strip)
+
+                # Pass both the local file path and the desired S3 object name
+                # to your upload method.
+                client.upload_to_minio_bucket(file_path, s3_object_name)
+
+
+def _download_extract_and_upload_dataset(client, raw_data_dir: str, name: str, url: str) -> None:
     """
     Download and extract dataset from the given URL.
 
@@ -145,9 +168,10 @@ def _download_and_extract_dataset(raw_data_dir: str, name: str, url: str) -> Non
     file_folder = os.path.join(raw_data_dir, name)
     file_path = os.path.join(file_folder, file_name)
 
+    logger.info(f'{file_name}, {file_folder}, {file_path}')
+
     # Ensure the directory exists
-    if file_folder and not os.path.exists(file_folder):
-        os.makedirs(file_folder)
+    os.makedirs(file_folder, exist_ok=True)
 
     # Download dataset
     _download_dataset(url, file_name, file_path)
@@ -155,20 +179,29 @@ def _download_and_extract_dataset(raw_data_dir: str, name: str, url: str) -> Non
     # Extract dataset
     _extract_dataset(file_name, file_folder, file_path)
 
+    # Upload to "s3" bucket
+    _upload_dataset(client, file_folder)
 
-def extract(raw_data_dir: str, datasets: dict) -> None:
+
+def extract(client, raw_data_dir: str, datasets: dict) -> None:
     """
     Extracts the "Million Song" dataset from the specified URLs.
 
+    :param client:
     :param raw_data_dir: The directory where the raw data will be stored.
     :param datasets: A dictionary containing dataset names as keys and their corresponding URLs as values.
 
     :return: None.
     """
+
     logger.info('Starting extraction "Million Song" dataset...')
+
+    # Ensure the base temporary directory exists
+    os.makedirs(raw_data_dir, exist_ok=True)
 
     # Download and extract datasets
     for dataset_name, dataset_url in datasets.items():
-        _download_and_extract_dataset(raw_data_dir, dataset_name, dataset_url)
+        logger.debug(f'--- Processing "{dataset_name}" dataset...')
+        _download_extract_and_upload_dataset(client, raw_data_dir, dataset_name, dataset_url)
 
     logger.info('Extraction "Million Song" dataset completed successfully!')

@@ -1,52 +1,6 @@
-# Licensed to the Apache Software Foundation (ASF) under one
-# or more contributor license agreements.  See the NOTICE file
-# distributed with this work for additional information
-# regarding copyright ownership.  The ASF licenses this file
-# to you under the Apache License, Version 2.0 (the
-# "License"); you may not use this file except in compliance
-# with the License.  You may obtain a copy of the License at
-#
-#   http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing,
-# software distributed under the License is distributed on an
-# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-# KIND, either express or implied.  See the License for the
-# specific language governing permissions and limitations
-# under the License.
-#
-
-# Basic Airflow cluster configuration for CeleryExecutor with Redis and PostgreSQL.
-#
-# WARNING: This configuration is for local development. Do not use it in a production deployment.
-#
-# This configuration supports basic configuration using environment variables or an .env file
-# The following variables are supported:
-#
-# AIRFLOW_IMAGE_NAME           - Docker image name used to run Airflow.
-#                                Default: apache/airflow:3.0.3
-# AIRFLOW_UID                  - User ID in Airflow containers
-#                                Default: 50000
-# AIRFLOW_PROJ_DIR             - Base path to which all the files will be volumed.
-#                                Default: .
-# Those configurations are useful mostly in case of standalone testing/running Airflow in test/try-out mode
-#
-# _AIRFLOW_WWW_USER_USERNAME   - Username for the administrator account (if requested).
-#                                Default: airflow
-# _AIRFLOW_WWW_USER_PASSWORD   - Password for the administrator account (if requested).
-#                                Default: airflow
-# _PIP_ADDITIONAL_REQUIREMENTS - Additional PIP requirements to add when starting all containers.
-#                                Use this option ONLY for quick checks. Installing requirements at container
-#                                startup is done EVERY TIME the service is started.
-#                                A better way is to build a custom image or extend the official image
-#                                as described in https://airflow.apache.org/docs/docker-stack/build.html.
-#                                Default: ''
-#
-# Feel free to modify this file to suit your needs.
----
 x-airflow-common:
   &airflow-common
-  # In order to add custom dependencies or upgrade provider distributions you can use your extended image.
+  # To add custom dependencies or upgrade provider distributions you can use your extended image.
   # Comment the image line, place your Dockerfile in the directory where you placed the docker-compose.yaml
   # and uncomment the "build" line below, Then run `docker-compose build` to build the images.
   # image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.0.3}
@@ -74,6 +28,15 @@ x-airflow-common:
     _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
     # The following line can be used to set a custom config file, stored in the local config folder
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
+    # Minio configuration
+    MINIO_ENDPOINT_URL: ${MINIO_ENDPOINT_URL}
+    MINIO_CONN_HOST: ${MINIO_CONN_HOST}
+    MINIO_CONN_PORT: ${MINIO_CONN_PORT}
+    MINIO_CONN_SCHEMA: ${MINIO_CONN_SCHEMA}
+    MINIO_CONN_LOGIN: ${MINIO_CONN_LOGIN} # Should match Minio server's root user
+    MINIO_CONN_PASSWORD: ${MINIO_CONN_PASSWORD} # Should match Minio server's root password
+    MINIO_CONN_ID: ${MINIO_CONN_ID}
+    MINIO_CONN_TYPE: ${MINIO_CONN_TYPE}
   volumes:
     - ${AIRFLOW_PROJ_DIR:-.}/containers/airflow/config:/opt/airflow/config
     - ${AIRFLOW_PROJ_DIR:-.}/containers/airflow/plugins:/opt/airflow/plugins
@@ -88,8 +51,32 @@ x-airflow-common:
       condition: service_healthy
     postgres:
       condition: service_healthy
+#    minio:
+#      condition: service_healthy
+  networks:
+    - de_network
 
 services:
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000" # S3 API Port
+      - "9001:9001" # MinIO Console (Web UI)
+    environment:
+      - MINIO_ROOT_USER=${MINIO_CONN_LOGIN}
+      - MINIO_ROOT_PASSWORD=${MINIO_CONN_PASSWORD}
+      - MINIO_ENDPOINT_URL=${MINIO_ENDPOINT_URL}
+    volumes:
+      - minio-volume:/data # Persistent storage for MinIO buckets and objects
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - de_network
+
   postgres:
     image: postgres:13
     environment:
@@ -104,6 +91,8 @@ services:
       retries: 5
       start_period: 5s
     restart: always
+    networks:
+      - de_network
 
   redis:
     # Redis is limited to 7.2-bookworm due to licencing change
@@ -120,6 +109,8 @@ services:
     restart: always
     volumes:
       - redis-volume:/data
+    networks:
+      - de_network
 
   superset:
     build:
@@ -133,7 +124,7 @@ services:
     ports:
       - '8088:8088'
     volumes:
-      - superset-volume:/app/superset_home
+      - ./containers/superset/superset_home:/app/superset_home
       - ./data:/app/data
 
   airflow-apiserver:
@@ -355,4 +346,9 @@ services:
 volumes:
   postgres-volume:
   redis-volume:
-  superset-volume:
+  minio-volume:
+
+networks:
+  de_network:
+    name: your_airflow_network
+    driver: bridge

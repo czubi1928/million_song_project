@@ -11,5 +11,3 @@ superset superset init
 
 # Starting server
 /bin/sh -c /usr/bin/run-server.sh
-
-# TODO: Add automatic creating connection to DuckDB and dashboards
