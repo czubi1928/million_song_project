@@ -8,9 +8,9 @@ from botocore.exceptions import ClientError
 logger = logging.getLogger(__name__)
 
 # --- Object Storage Configuration ---
-MINIO_CONN_LOGIN = os.getenv('MINIO_CONN_LOGIN')
-MINIO_CONN_PASSWORD = os.getenv('MINIO_CONN_PASSWORD')
-MINIO_ENDPOINT_URL = os.getenv('MINIO_ENDPOINT_URL')
+MINIO_LOGIN = os.getenv('MINIO_LOGIN')
+MINIO_PASSWORD = os.getenv('MINIO_PASSWORD')
+MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT')
 
 _boto3_s3_client_instance = None
 
@@ -30,9 +30,9 @@ class MinioUtility:
         try:
             _boto3_s3_client_instance = boto3.client(
                 self.service_name,
-                endpoint_url=MINIO_ENDPOINT_URL,
-                aws_access_key_id=MINIO_CONN_LOGIN,
-                aws_secret_access_key=MINIO_CONN_PASSWORD,
+                endpoint_url=MINIO_ENDPOINT,
+                aws_access_key_id=MINIO_LOGIN,
+                aws_secret_access_key=MINIO_PASSWORD,
             )
             self.client = _boto3_s3_client_instance
             logger.info(f'INIT: Initialization for client {self.service_name} completed successfully!')
@@ -57,15 +57,34 @@ class MinioUtility:
         except Exception as e:
             logger.error(f'CREATE: An unexpected error occurred: {e}')
 
+    # def upload_to_minio_bucket(self, file_path: str, object_path: str):
+    #     """"""
+    #
+    #     try:
+    #         self.client.upload_file(file_path, self.bucket_name, object_path)
+    #         logger.info(
+    #             f'UPLOAD: Object "{file_path}" uploaded successfully to "{self.bucket_name}" bucket as S3 key "{object_path}"!')
+    #     except ClientError as e:
+    #         logger.error(f'UPLOAD: Error while uploading object to {self.bucket_name} bucket: {e}')
+    #     except Exception as e:
+    #         logger.error(f'UPLOAD: An unexpected error occurred: {e}')
+
     def upload_to_minio_bucket(self, file_path: str, object_path: str):
         """"""
 
         try:
-            self.client.upload_file(file_path, self.bucket_name, object_path)
-            logger.info(
-                f'UPLOAD: Object "{file_path}" uploaded successfully to "{self.bucket_name}" bucket as S3 key "{object_path}"!')
+            # The 'head_object' method raises an exception if the object doesn't exist
+            self.client.head_object(Bucket=self.bucket_name, Key=object_path)
+            logger.info(f'UPLOAD: {object_path} already exists in bucket {self.bucket_name}. Skipping upload...')
         except ClientError as e:
-            logger.error(f'UPLOAD: Error while uploading object to {self.bucket_name} bucket: {e}')
+            # If the error code is 404, the object does not exist, so we can upload it.
+            # Otherwise, it's a different error, and we should raise it.
+            if e.response['Error']['Code'] == '404':
+                try:
+                    self.client.upload_file(file_path, self.bucket_name, object_path)
+                    logger.info(f'Successfully uploaded {file_path} to s3://{self.bucket_name}/{object_path}!')
+                except ClientError as upload_error:
+                    logger.error(f'UPLOAD: Error while uploading object to {self.bucket_name} bucket: {upload_error}')
         except Exception as e:
             logger.error(f'UPLOAD: An unexpected error occurred: {e}')
 

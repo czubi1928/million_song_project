@@ -1,9 +1,5 @@
 x-airflow-common:
   &airflow-common
-  # To add custom dependencies or upgrade provider distributions you can use your extended image.
-  # Comment the image line, place your Dockerfile in the directory where you placed the docker-compose.yaml
-  # and uncomment the "build" line below, Then run `docker-compose build` to build the images.
-  # image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.0.3}
   build:
     context: ./containers/airflow
     dockerfile: Dockerfile
@@ -11,121 +7,159 @@ x-airflow-common:
     &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
-    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres/airflow
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_USER}:${AIRFLOW_PASSWORD}@${POSTGRES_HOST}/${AIRFLOW_DB}
+    AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://${AIRFLOW_USER}:${AIRFLOW_PASSWORD}@${POSTGRES_HOST}/${AIRFLOW_DB}
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
-    AIRFLOW__CORE__FERNET_KEY: ''
+    AIRFLOW__CORE__FERNET_KEY: '${AIRFLOW_CORE_FERNET_KEY}'
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
     # yamllint disable rule:line-length
-    # Use simple http server on scheduler for health checks
+    # Use a simple http server on scheduler for health checks
     # See https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/logging-monitoring/check-health.html#scheduler-health-check-server
     # yamllint enable rule:line-length
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
-    # WARNING: Use _PIP_ADDITIONAL_REQUIREMENTS option ONLY for a quick checks
-    # for other purpose (development, test and especially production usage) build/extend Airflow image.
+    # WARNING: Use _PIP_ADDITIONAL_REQUIREMENTS option ONLY for quick checks
+    # for another purpose (development, test and especially production usage) build/extend Airflow image.
     _PIP_ADDITIONAL_REQUIREMENTS: ${_PIP_ADDITIONAL_REQUIREMENTS:-}
     # The following line can be used to set a custom config file, stored in the local config folder
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
-    # Minio configuration
-    MINIO_ENDPOINT_URL: ${MINIO_ENDPOINT_URL}
-    MINIO_CONN_HOST: ${MINIO_CONN_HOST}
-    MINIO_CONN_PORT: ${MINIO_CONN_PORT}
-    MINIO_CONN_SCHEMA: ${MINIO_CONN_SCHEMA}
-    MINIO_CONN_LOGIN: ${MINIO_CONN_LOGIN} # Should match Minio server's root user
-    MINIO_CONN_PASSWORD: ${MINIO_CONN_PASSWORD} # Should match Minio server's root password
-    MINIO_CONN_ID: ${MINIO_CONN_ID}
-    MINIO_CONN_TYPE: ${MINIO_CONN_TYPE}
+    # Minio configuration for DAG
+    MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+    MINIO_HOST: ${MINIO_HOST}
+    MINIO_PORT: ${MINIO_PORT}
+    MINIO_SCHEMA: ${MINIO_SCHEMA}
+    MINIO_LOGIN: ${MINIO_LOGIN} # Should match Minio server's root user
+    MINIO_PASSWORD: ${MINIO_PASSWORD} # Should match Minio server's root password
+    MINIO_ID: ${MINIO_ID}
+    MINIO_TYPE: ${MINIO_TYPE}
+    POSTGRES_HOST: ${POSTGRES_HOST}
+    GRAFANA_USER: ${GRAFANA_USER}
+    GRAFANA_PASSWORD: ${GRAFANA_PASSWORD}
+    GRAFANA_DB: ${GRAFANA_DB}
   volumes:
-    - ${AIRFLOW_PROJ_DIR:-.}/containers/airflow/config:/opt/airflow/config
-    - ${AIRFLOW_PROJ_DIR:-.}/containers/airflow/plugins:/opt/airflow/plugins
-    - ${AIRFLOW_PROJ_DIR:-.}/dags:/opt/airflow/dags
-    - ${AIRFLOW_PROJ_DIR:-.}/data:/opt/airflow/data
-    - ${AIRFLOW_PROJ_DIR:-.}/dbt:/opt/airflow/dbt
-    - ${AIRFLOW_PROJ_DIR:-.}/logs/airflow:/opt/airflow/logs
-  user: "${AIRFLOW_UID:-50000}:0"
+    - ./containers/airflow/config:/opt/airflow/config
+    - ./containers/airflow/dags:/opt/airflow/dags
+    - ./containers/airflow/plugins:/opt/airflow/plugins
+    - ./data:/opt/airflow/data
+    - ./dbt:/opt/airflow/dbt
+    - ./logs/airflow:/opt/airflow/logs
+  user: "${AIRFLOW_UID}:${AIRFLOW_GID}"
   depends_on:
     &airflow-common-depends-on
     redis:
       condition: service_healthy
     postgres:
       condition: service_healthy
-#    minio:
-#      condition: service_healthy
   networks:
-    - de_network
+    - network
 
 services:
-  minio:
-    image: minio/minio
-    ports:
-      - "9000:9000" # S3 API Port
-      - "9001:9001" # MinIO Console (Web UI)
-    environment:
-      - MINIO_ROOT_USER=${MINIO_CONN_LOGIN}
-      - MINIO_ROOT_PASSWORD=${MINIO_CONN_PASSWORD}
-      - MINIO_ENDPOINT_URL=${MINIO_ENDPOINT_URL}
-    volumes:
-      - minio-volume:/data # Persistent storage for MinIO buckets and objects
-    command: server /data --console-address ":9001"
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
-      interval: 30s
-      timeout: 20s
-      retries: 3
-    networks:
-      - de_network
-
   postgres:
-    image: postgres:13
-    environment:
-      POSTGRES_USER: airflow
-      POSTGRES_PASSWORD: airflow
-      POSTGRES_DB: airflow
+    image: postgres:15.14
+    restart: always
+    ports:
+      - "5432:5432"
     volumes:
       - postgres-volume:/var/lib/postgresql/data
+      - ./containers/postgres/postgres-init:/docker-entrypoint-initdb.d # Create a database for Airflow and Grafana services
+    networks:
+      - network
+    env_file:
+      - ./.env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     healthcheck:
-      test: [ "CMD", "pg_isready", "-U", "airflow" ]
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER}" ]
       interval: 10s
       retries: 5
       start_period: 5s
-    restart: always
-    networks:
-      - de_network
 
   redis:
     # Redis is limited to 7.2-bookworm due to licencing change
     # https://redis.io/blog/redis-adopts-dual-source-available-licensing/
-    image: redis:7.2-bookworm
+    image: redis:8.2.1-bookworm
+    restart: always
     expose:
       - 6379
+    volumes:
+      - redis-volume:/data
+    networks:
+      - network
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 30s
       retries: 50
       start_period: 30s
-    restart: always
+
+  minio:
+    image: minio/minio
+    ports:
+      - "9000:9000" # S3 API Port
+      - "9001:9001" # MinIO Console (Web UI)
     volumes:
-      - redis-volume:/data
+      - minio-volume:/data # Persistent storage for MinIO buckets and objects
     networks:
-      - de_network
+      - network
+    env_file:
+      - ./.env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_LOGIN}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+      MINIO_ENDPOINT_URL: ${MINIO_ENDPOINT}
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  grafana:
+     image: grafana/grafana:latest
+     restart: unless-stopped
+     ports:
+       - "3000:3000"
+     volumes:
+       - ./containers/grafana/data:/var/lib/grafana
+       - ./containers/grafana/plugins:/var/lib/grafana/plugins
+       - ./containers/grafana/provisioning:/etc/grafana/provisioning
+       - ./logs/grafana:/var/log/grafana
+     networks:
+       - network
+     env_file:
+       - ./.env
+     environment:
+       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+       GF_DATABASE_TYPE: ${POSTGRES_HOST}
+       GF_DATABASE_HOST: ${POSTGRES_HOST}:5432
+       GF_DATABASE_NAME: ${GRAFANA_DB} # Uses the database created by your init script
+       GF_DATABASE_USER: ${GRAFANA_USER} # Uses the user created by your init script
+       GF_DATABASE_PASSWORD: ${GRAFANA_PASSWORD} # Uses the password created by your init script
+     depends_on:
+       postgres:
+         condition: service_healthy
 
   superset:
     build:
       context: ./containers/superset
       dockerfile: Dockerfile
-    container_name: superset
-    environment:
-      - ADMIN_USERNAME=admin
-      - ADMIN_EMAIL=admin@superset.com
-      - ADMIN_PASSWORD=admin
     ports:
       - '8088:8088'
     volumes:
       - ./containers/superset/superset_home:/app/superset_home
       - ./data:/app/data
+    networks:
+      - network
+    env_file:
+      - ./.env
+    environment:
+      ADMIN_USERNAME: ${SUPERSET_USER}
+      ADMIN_PASSWORD: ${SUPERSET_PASSWORD}
+      ADMIN_EMAIL: ${SUPERSET_EMAIL}
 
   airflow-apiserver:
     <<: *airflow-common
@@ -284,13 +318,13 @@ services:
         echo
         ls -la /opt/airflow/{logs,dags,plugins,config}
         echo
-        echo "Change ownership of files in /opt/airflow to ${AIRFLOW_UID}:0"
+        echo "Change ownership of files in /opt/airflow to ${AIRFLOW_UID}:${AIRFLOW_GID}"
         echo
-        chown -R "${AIRFLOW_UID}:0" /opt/airflow/
+        chown -R "${AIRFLOW_UID}:${AIRFLOW_GID}" /opt/airflow/
         echo
-        echo "Change ownership of files in shared volumes to ${AIRFLOW_UID}:0"
+        echo "Change ownership of files in shared volumes to ${AIRFLOW_UID}:${AIRFLOW_GID}"
         echo
-        chown -v -R "${AIRFLOW_UID}:0" /opt/airflow/{logs,dags,plugins,config}
+        chown -v -R "${AIRFLOW_UID}:${AIRFLOW_GID}" /opt/airflow/{logs,dags,plugins,config}
         echo
         echo "Files in shared volumes:"
         echo
@@ -349,6 +383,6 @@ volumes:
   minio-volume:
 
 networks:
-  de_network:
-    name: your_airflow_network
+  network:
+    name: million_song_network
     driver: bridge
