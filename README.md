@@ -1,36 +1,17 @@
-# TODO: Now...
-PySpark, Spark, Trino
-Snowflake, Databricks, Redshift - https://m.youtube.com/playlist?list=PL2IsFZBGM_IGiAvVZWAEKX8gg1ItnxEEb
-Create separate requirements.txt for Airflow container
-Good Exceptations (data quality checks), Grafan, observality, awslabs/deequ, great expectations
-CI/CD
-IaC
-Update README.md, how to convince everybody that my setup tools are enough/good fitting
-
-# TODO: Later...
-Group logs in Airflow
-Migrate to Cloud
-Kafka, Flink
-Iceberg
-DataFusion, Arrow, Polars
-Data Mesh
-Data Mart
-Data Modeling:
+# TODO: Grafana integration
+# TODO: Extract from S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
+# TODO: Tests
+# TODO: Create separate requirements.txt for Airflow container
+# TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
+# TODO: Update .\assets\images\data_warehouse_design.png
+# TODO: Data Modeling:
   *   Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
   *   Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
   *   Dobre rozumienie normalizacji / denormalizacji i projektowania wydajnych struktur danych.
-Tests
-Find other tools in NotebookLM with presentations from DE Course
 
-# TODO: Extract to S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
-# TODO: Apply practises from "airflow/patterns" bookmark
-# TODO: Add for each download separate task (and for load)
-
----
-
-I don't need to implement SCD
-
----
+Wnioski:
+More knowledge about modeling data (facts, dims)
+More knowledge about business requirements
 
 # 🎵 Music Data Warehouse & Analytics Project
 

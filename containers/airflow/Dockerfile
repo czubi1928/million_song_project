@@ -1,12 +1,10 @@
-FROM apache/airflow:latest
-
+FROM apache/airflow:3.0.6
 
 # Copy requirements file
 COPY requirements.txt /requirements.txt
 
 # Install dependencies
 RUN pip install --no-cache-dir -r /requirements.txt
-
 
 ## Copy the entrypoint script
 #COPY entrypoint.sh /usr/local/bin/entrypoint.sh

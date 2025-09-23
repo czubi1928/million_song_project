@@ -1,10 +1,12 @@
 import logging
-# --- Imports ---
 import os
 import sys
 
+import psycopg2
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
+from airflow.models.param import Param
+from airflow.operators.python import get_current_context
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +57,10 @@ DBT_COMMAND = f'dbt run {DBT_PART_COMMAND} && dbt test {DBT_PART_COMMAND}'
 
 # --- Other Constants ---
 DEFAULT_DECODING = 'utf-8'
+POSTGRES_HOST = os.getenv('POSTGRES_HOST')
+GRAFANA_USER = os.getenv('GRAFANA_USER')
+GRAFANA_PASSWORD = os.getenv('GRAFANA_PASSWORD')
+GRAFANA_DB = os.getenv('GRAFANA_DB')
 
 # # Import specific task logic functions from the tasks package
 if DAG_FOLDER not in sys.path:
@@ -107,19 +113,78 @@ def million_song_dag():
     def load_task(database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
                   user_data_table_name: str, user_data_columns_name: list):
         client = MinioUtility('s3', MINIO_BUCKET_NAME)
-        load(client, database_path, raw_data_dir, datasets, schema_name, decoding, user_data_table_name, user_data_columns_name)
+        metrics = load(client, database_path, raw_data_dir, datasets, schema_name, decoding, user_data_table_name,
+                       user_data_columns_name)
+
+        return metrics
 
     @task.bash(task_id='transform_task')
     def transform_task(command: str) -> str:
         return f'{command}'
 
-    chain(
-        create_minio_bucket(),
-        extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
-        load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
-                  USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),
-        transform_task(DBT_COMMAND),
+    @task(task_id='log_metrics')
+    def log_metrics(metrics_to_log: dict):
+        context = get_current_context()
+        dag_run_id = context['run_id']
+
+        # We'll use Airflow Connections for this in a real setup
+        # For simplicity, we hardcode here.
+        conn = psycopg2.connect(
+            host=POSTGRES_HOST,
+            dbname=GRAFANA_DB,
+            user=GRAFANA_USER,
+            password=GRAFANA_PASSWORD
+        )
+        cur = conn.cursor()
+
+        for task_id, metrics in metrics_to_log.items():
+            for metric_name, metric_value in metrics.items():
+                sql = """
+                    INSERT INTO pipeline_metrics (dag_run_id, task_id, metric_name, metric_value)
+                    VALUES (%s, %s, %s, %s);
+                """
+                cur.execute(sql, (dag_run_id, task_id, metric_name, str(metric_value)))
+
+        conn.commit()
+        cur.close()
+        conn.close()
+
+    # chain(
+    #     create_minio_bucket(),
+    #     extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
+    #     # PROBLEM HERE
+    #     load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
+    #               USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),
+    #     transform_task(DBT_COMMAND),
+    # )
+
+    create_bucket_instance = create_minio_bucket()
+
+    extract_task_instance = extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD)
+
+    # Crucially, capture the output of load_task into a variable.
+    # This variable (`load_metrics_result`) is an XComArg, a placeholder for the future result.
+    load_metrics_result = load_task(
+        DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME,
+        DEFAULT_DECODING, USER_DATA_TABLE_NAME, USER_DATA_COLUMNS
     )
+
+    transform_task_instance = transform_task(DBT_COMMAND)
+
+    # Pass the result from load_task directly into log_metrics.
+    # Airflow automatically handles passing the data via XComs.
+    # We put it in a dictionary as expected by the log_metrics function.
+    log_metrics_instance = log_metrics(
+        metrics_to_log={'load_task': load_metrics_result}
+    )
+
+    # 2. Define the execution order using the variables.
+    #    The bit-shift operators (>>) are a clean way to set dependencies.
+    create_bucket_instance >> extract_task_instance >> load_metrics_result
+
+    # After load_task finishes, BOTH log_metrics and transform_task can run.
+    # We define this "fan-out" dependency like this:
+    load_metrics_result >> [log_metrics_instance, transform_task_instance]
 
 
 million_song_dag()

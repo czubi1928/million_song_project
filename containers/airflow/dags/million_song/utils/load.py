@@ -333,7 +333,7 @@ def _transform_and_load_user_data(conn: DuckDBPyConnection, file: list, schema_n
 
 
 def load(client, database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
-         user_data_table_name: str, user_data_columns_name: list) -> None:
+         user_data_table_name: str, user_data_columns_name: list) -> dict[str, int]:
     """
     Load the "Million Song" dataset into the data warehouse.
 
@@ -356,11 +356,12 @@ def load(client, database_path: str, raw_data_dir: str, datasets: list, schema_n
     # Check if connection was established successfully
     if conn is None:
         logger.error('Failed to create a connection to the database. Exiting...')
-
         return
 
     # Create database structure
     created = _create_database_structure(conn, schema_name)
+
+    song_files, user_files = [], []
 
     if created:
         # Find all .h5 and .txt files in the raw data directory
@@ -377,3 +378,12 @@ def load(client, database_path: str, raw_data_dir: str, datasets: list, schema_n
     # _transform_and_load_user_data(conn, user_files, schema_name, user_data_table_name, user_data_columns_name)
 
     logger.info('Loading "Million Song" dataset into data warehouse completed successfully!')
+
+    num_songs_loaded = len(song_files)
+    num_users_loaded = len(user_files)
+
+    # Return a dictionary of metrics
+    return {
+        "songs_loaded": num_songs_loaded,
+        "users_loaded": num_users_loaded
+    }
