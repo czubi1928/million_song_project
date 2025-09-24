@@ -7,6 +7,7 @@
 # TODO: Take metrics for Grafana from Airflow DB?
 # TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
 # TODO: Update .\assets\images\data_warehouse_design.png
+# TODO: Grafana still need Postgres env.?
 
 # TODO: How to speed transofrming? Write this in readme section somewhere
 # TODO: Data Modeling:
