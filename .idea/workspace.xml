@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Implemented MinIO (S3 compatibility)">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
-    </list>
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="DBT, packages fix" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -127,7 +122,23 @@
       <option name="project" value="LOCAL" />
       <updated>1758621668423</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="DBT, packages fix">
+      <option name="closed" value="true" />
+      <created>1758695404717</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1758695404717</updated>
+    </task>
+    <task id="LOCAL-00006" summary="DBT, packages fix">
+      <option name="closed" value="true" />
+      <created>1758695759576</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1758695759576</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -144,7 +155,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Before implementing MinIO" />
     <MESSAGE value="Implemented MinIO (S3 compatibility)" />
-    <option name="LAST_COMMIT_MESSAGE" value="Implemented MinIO (S3 compatibility)" />
+    <MESSAGE value="DBT, packages fix" />
+    <option name="LAST_COMMIT_MESSAGE" value="DBT, packages fix" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
