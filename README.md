@@ -1,12 +1,14 @@
-# TODO: Use DuckDB to ETL data
-# TODO: Grafana integration
-# TODO: Make less logs from DAG, add metrics (download time, processing time etc.)
-# TODO: How to speed transofrming? Write this in readme section somewhere
+# TODO: If extracting, find first if s3 is empty, then extract (download)
 # TODO: Extract from S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
-# TODO: Tests
+# TODO: Use DuckDB to ETL data
+# TODO: Tests DBT
 # TODO: Create separate requirements.txt for Airflow container
+# TODO: Grafana integration
+# TODO: Take metrics for Grafana from Airflow DB?
 # TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
 # TODO: Update .\assets\images\data_warehouse_design.png
+
+# TODO: How to speed transofrming? Write this in readme section somewhere
 # TODO: Data Modeling:
   *   Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
   *   Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
