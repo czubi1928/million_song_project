@@ -6,11 +6,14 @@ COPY requirements.txt /requirements.txt
 # Install dependencies
 RUN pip install --no-cache-dir -r /requirements.txt
 
-## Copy the entrypoint script
-#COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-#
-## Make the script executable
-#RUN #chmod +x /usr/local/bin/entrypoint.sh
-#
-## Set the entrypoint to run your script
-#ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+# Change ownership of the dbt directory to the airflow user
+RUN chown -R airflow: /opt/airflow/dbt
+
+USER airflow
+
+# Switch to the dbt project directory
+WORKDIR /opt/airflow/dbt
+
+# Install the dbt packages
+# This layer is only rebuilt if packages.yml changes
+RUN dbt deps

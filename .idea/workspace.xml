@@ -5,25 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Implemented MinIO (S3 compatibility)">
-      <change afterPath="$PROJECT_DIR$/containers/postgres/postgres-init/init-db.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/million_song_project.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/million_song_project.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/containers/airflow/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/entrypoint.sh" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/entrypoint.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dags/million_song/million_song_dag.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/extract.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/extract.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/load.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/load.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dags/million_song/utils/minio_utility.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/minio_utility.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/conftest.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/pytest.ini" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_warehouse.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -126,7 +111,23 @@
       <option name="project" value="LOCAL" />
       <updated>1758093168211</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="Implemented MinIO (S3 compatibility)">
+      <option name="closed" value="true" />
+      <created>1758621662712</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1758621662712</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Implemented MinIO (S3 compatibility)">
+      <option name="closed" value="true" />
+      <created>1758621668423</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1758621668423</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">

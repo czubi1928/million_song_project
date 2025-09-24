@@ -44,6 +44,7 @@ x-airflow-common:
     - ./data:/opt/airflow/data
     - ./dbt:/opt/airflow/dbt
     - ./logs/airflow:/opt/airflow/logs
+    - ./logs/dbt:/opt/airflow/dbt/logs
   user: "${AIRFLOW_UID}:${AIRFLOW_GID}"
   depends_on:
     &airflow-common-depends-on
@@ -59,7 +60,7 @@ services:
     image: postgres:15.14
     restart: always
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
     volumes:
       - postgres-volume:/var/lib/postgresql/data
       - ./containers/postgres/postgres-init:/docker-entrypoint-initdb.d # Create a database for Airflow and Grafana services
@@ -78,7 +79,6 @@ services:
       start_period: 5s
 
   redis:
-    # Redis is limited to 7.2-bookworm due to licencing change
     # https://redis.io/blog/redis-adopts-dual-source-available-licensing/
     image: redis:8.2.1-bookworm
     restart: always
