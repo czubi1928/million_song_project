@@ -6,9 +6,6 @@ COPY requirements.txt /requirements.txt
 # Install dependencies
 RUN pip install --no-cache-dir -r /requirements.txt
 
-# Change ownership of the dbt directory to the airflow user
-RUN chown -R airflow: /opt/airflow/dbt
-
 USER airflow
 
 # Switch to the dbt project directory
