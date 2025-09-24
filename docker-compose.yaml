@@ -5,7 +5,7 @@ x-airflow-common:
     dockerfile: Dockerfile
   environment:
     &airflow-common-env
-    PYTHONPATH: '/opt/airflow/utils'
+    PYTHONPATH: '/opt/airflow/utils/dags/million_song'
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
