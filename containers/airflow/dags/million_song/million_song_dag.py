@@ -15,6 +15,10 @@ from utils.s3_utility import create_client, create_bucket
 # from airflow.operators.python import get_current_context
 # from airflow.providers.amazon.aws.hooks.s3 import S3Hook
 
+# --- Declarations ---
+raw_bucket_name = config.RAW_BUCKET_NAME
+staging_bucket_name = config.STAGING_BUCKET_NAME
+
 logger = logging.getLogger(__name__)
 
 
@@ -50,7 +54,7 @@ def million_song_dag():
     def create_buckets():
         """Create buckets in the S3 object storage."""
         client = create_client()
-        for bucket_name in [config.RAW_BUCKET_NAME, config.STAGING_BUCKET_NAME]:
+        for bucket_name in [raw_bucket_name, staging_bucket_name]:
             create_bucket(client, bucket_name)
 
     # @task(task_id='extract_task')
