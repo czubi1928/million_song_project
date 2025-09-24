@@ -1,15 +1,18 @@
 import logging
 import os
 
+import boto3
 import psycopg2
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
-from airflow.models.param import Param
-from airflow.operators.python import get_current_context
+from botocore.exceptions import ClientError
 
 from utils.extract import extract
 from utils.load import load
 from utils.minio_utility import MinioUtility
+
+# from airflow.operators.python import get_current_context
+# from airflow.providers.amazon.aws.hooks.s3 import S3Hook
 
 logger = logging.getLogger(__name__)
 
@@ -25,13 +28,18 @@ UTILS_FOLDER = os.path.join(DAG_FOLDER, 'utils')
 DATA_DIR = os.path.join(ROOT_FOLDER, 'data')
 RAW_DATA_DIR = os.path.join(DATA_DIR, 'raw')
 
+# --- Object Storage Configuration ---
+MINIO_LOGIN = os.getenv('MINIO_LOGIN')
+MINIO_PASSWORD = os.getenv('MINIO_PASSWORD')
+MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT')
+BUCKET_NAME = 'million-song-bucket'
+RAW_BUCKET_NAME = f'{BUCKET_NAME}-raw'
+STAGING_BUCKET_NAME = f'{BUCKET_NAME}-staging'
+
 # --- Database Configuration ---
 DATABASE_FILENAME = 'million_song.db'
 DATABASE_PATH = os.path.join(DATA_DIR, DATABASE_FILENAME)
 LANDING_SCHEMA_NAME = 'staging'  # Schema for raw loaded data
-
-# --- Object Storage Configuration ---
-MINIO_BUCKET_NAME = 'million-song-bucket'
 
 # --- Dataset Configuration ---
 # Datasets to download (name -> URL)
@@ -60,10 +68,38 @@ DBT_COMMAND = f'dbt deps {DBT_PART_COMMAND} && dbt run {DBT_PART_COMMAND} && dbt
 
 # --- Other Constants ---
 DEFAULT_DECODING = 'utf-8'
-POSTGRES_HOST = os.getenv('POSTGRES_HOST')
-GRAFANA_USER = os.getenv('GRAFANA_USER')
-GRAFANA_PASSWORD = os.getenv('GRAFANA_PASSWORD')
-GRAFANA_DB = os.getenv('GRAFANA_DB')
+
+
+def _create_client() -> boto3.client:
+    try:
+        client = boto3.client(
+            's3',
+            endpoint_url=MINIO_ENDPOINT,
+            aws_access_key_id=MINIO_LOGIN,
+            aws_secret_access_key=MINIO_PASSWORD,
+        )
+        return client
+    except ClientError as e:
+        logger.error(f'Error initializing client: {e}')
+        raise
+    except Exception as e:
+        logger.error(f'An unexpected error occurred: {e}')
+        raise
+
+
+def _create_bucket(client: boto3.client, bucket_name: str) -> None:
+    try:
+        client.create_bucket(
+            Bucket=bucket_name
+        )
+        logger.info(f'Bucket "{bucket_name}" created successfully!')
+    except ClientError as e:
+        if e.response['Error']['Code'] == 'BucketAlreadyOwnedByYou':
+            logger.info(f'Bucket "{bucket_name}" already exists...')
+        else:
+            logger.error(f'Error while creating bucket: {e}')
+    except Exception as e:
+        logger.error(f'An unexpected error occurred: {e}')
 
 
 # # Import specific task logic functions from the tasks package
@@ -98,10 +134,11 @@ GRAFANA_DB = os.getenv('GRAFANA_DB')
     """
 )
 def million_song_dag():
-    @task(task_id='create_minio_bucket')
-    def create_minio_bucket():
-        client = MinioUtility('s3', MINIO_BUCKET_NAME)
-        client.create_minio_bucket()
+    @task(task_id='create_buckets')
+    def create_buckets():
+        client = _create_client()
+        for bucket in [RAW_BUCKET_NAME, STAGING_BUCKET_NAME]:
+            _create_bucket(client, bucket)
 
     @task(task_id='extract_task')
     def extract_task(raw_data_dir: str, datasets: dict):
@@ -149,41 +186,41 @@ def million_song_dag():
         conn.close()
 
     # chain(
-    #     create_minio_bucket(),
-    #     extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
-    #     # PROBLEM HERE
-    #     load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
-    #               USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),
-    #     transform_task(DBT_COMMAND),
+        create_buckets(),
+        # extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
+        # # PROBLEM HERE
+        # load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
+        #           USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),
+        # transform_task(DBT_COMMAND),
     # )
-
-    create_bucket_instance = create_minio_bucket()
-
-    extract_task_instance = extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD)
-
-    # Crucially, capture the output of load_task into a variable.
-    # This variable (`load_metrics_result`) is an XComArg, a placeholder for the future result.
-    load_metrics_result = load_task(
-        DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME,
-        DEFAULT_DECODING, USER_DATA_TABLE_NAME, USER_DATA_COLUMNS
-    )
-
-    transform_task_instance = transform_task(DBT_COMMAND)
-
-    # Pass the result from load_task directly into log_metrics.
-    # Airflow automatically handles passing the data via XComs.
-    # We put it in a dictionary as expected by the log_metrics function.
-    log_metrics_instance = log_metrics(
-        metrics_to_log={'load_task': load_metrics_result}
-    )
-
-    # 2. Define the execution order using the variables.
-    #    The bit-shift operators (>>) are a clean way to set dependencies.
-    create_bucket_instance >> extract_task_instance >> load_metrics_result
-
-    # After load_task finishes, BOTH log_metrics and transform_task can run.
-    # We define this "fan-out" dependency like this:
-    load_metrics_result >> [log_metrics_instance, transform_task_instance]
+    #
+    # create_bucket_instance = create_buckets()
+    #
+    # extract_task_instance = extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD)
+    #
+    # # Crucially, capture the output of load_task into a variable.
+    # # This variable (`load_metrics_result`) is an XComArg, a placeholder for the future result.
+    # load_metrics_result = load_task(
+    #     DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME,
+    #     DEFAULT_DECODING, USER_DATA_TABLE_NAME, USER_DATA_COLUMNS
+    # )
+    #
+    # transform_task_instance = transform_task(DBT_COMMAND)
+    #
+    # # Pass the result from load_task directly into log_metrics.
+    # # Airflow automatically handles passing the data via XComs.
+    # # We put it in a dictionary as expected by the log_metrics function.
+    # log_metrics_instance = log_metrics(
+    #     metrics_to_log={'load_task': load_metrics_result}
+    # )
+    #
+    # # 2. Define the execution order using the variables.
+    # #    The bit-shift operators (>>) are a clean way to set dependencies.
+    # create_bucket_instance >> extract_task_instance >> load_metrics_result
+    #
+    # # After load_task finishes, BOTH log_metrics and transform_task can run.
+    # # We define this "fan-out" dependency like this:
+    # load_metrics_result >> [log_metrics_instance, transform_task_instance]
 
 
 million_song_dag()

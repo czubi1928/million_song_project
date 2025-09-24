@@ -47,7 +47,7 @@ class MinioUtility:
         """"""
 
         try:
-            self.client.create_bucket(Bucket=self.bucket_name)
+            self.client._create_bucket(Bucket=self.bucket_name)
             logger.info(f'Bucket "{self.bucket_name}" created successfully!')
         except ClientError as e:
             if e.response['Error']['Code'] == 'BucketAlreadyOwnedByYou':
