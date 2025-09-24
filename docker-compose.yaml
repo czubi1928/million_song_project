@@ -26,6 +26,7 @@ x-airflow-common:
     # The following line can be used to set a custom config file, stored in the local config folder
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     # Minio configuration for DAG
+    AIRFLOW_CONN_MINIO_S3_DEFAULT: 's3://${MINIO_LOGIN}:${MINIO_PASSWORD}@${MINIO_ENDPOINT}/${MINIO_ID}?host=${MINIO_HOST}&port=${MINIO_PORT}&schema=${MINIO_SCHEMA}&type=${MINIO_TYPE}'
     MINIO_ENDPOINT: ${MINIO_ENDPOINT}
     MINIO_LOGIN: ${MINIO_LOGIN} # Should match Minio server's root user
     MINIO_PASSWORD: ${MINIO_PASSWORD} # Should match Minio server's root password
