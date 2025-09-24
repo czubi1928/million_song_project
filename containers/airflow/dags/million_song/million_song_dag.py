@@ -1,12 +1,15 @@
 import logging
 import os
-import sys
 
 import psycopg2
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
 from airflow.models.param import Param
 from airflow.operators.python import get_current_context
+
+from utils.extract import extract
+from utils.load import load
+from utils.minio_utility import MinioUtility
 
 logger = logging.getLogger(__name__)
 
@@ -62,14 +65,10 @@ GRAFANA_USER = os.getenv('GRAFANA_USER')
 GRAFANA_PASSWORD = os.getenv('GRAFANA_PASSWORD')
 GRAFANA_DB = os.getenv('GRAFANA_DB')
 
+
 # # Import specific task logic functions from the tasks package
-if DAG_FOLDER not in sys.path:
-    sys.path.insert(0, DAG_FOLDER)
-
-from utils.extract import extract
-from utils.load import load
-from utils.minio_utility import MinioUtility
-
+# if DAG_FOLDER not in sys.path:
+#     sys.path.insert(0, DAG_FOLDER)
 
 # --- DAG Definition ---
 @dag(
