@@ -26,14 +26,15 @@ x-airflow-common:
     # The following line can be used to set a custom config file, stored in the local config folder
     AIRFLOW_CONFIG: '/opt/airflow/config/airflow.cfg'
     # Minio configuration for DAG
-    MINIO_ENDPOINT: ${MINIO_ENDPOINT}
-    MINIO_LOGIN: ${MINIO_LOGIN} # Should match Minio server's root user
-    MINIO_PASSWORD: ${MINIO_PASSWORD} # Should match Minio server's root password
-    MINIO_HOST: ${MINIO_HOST}
-    MINIO_PORT: ${MINIO_PORT}
-    MINIO_SCHEMA: ${MINIO_SCHEMA}
-    MINIO_ID: ${MINIO_ID}
-    MINIO_TYPE: ${MINIO_TYPE}
+    AIRFLOW_CONN_MINIO_S3_DEFAULT: '${MINIO_TYPE}://${MINIO_LOGIN}:${MINIO_PASSWORD}@?endpoint_url=${MINIO_ENDPOINT}'
+#    MINIO_ENDPOINT: ${MINIO_ENDPOINT}
+#    MINIO_LOGIN: ${MINIO_LOGIN} # Should match Minio server's root user
+#    MINIO_PASSWORD: ${MINIO_PASSWORD} # Should match Minio server's root password
+#    MINIO_HOST: ${MINIO_HOST}
+#    MINIO_PORT: ${MINIO_PORT}
+#    MINIO_SCHEMA: ${MINIO_SCHEMA}
+#    MINIO_ID: ${MINIO_ID}
+#    MINIO_TYPE: ${MINIO_TYPE}
   volumes:
     - ./containers/airflow/config:/opt/airflow/config
     - ./containers/airflow/dags:/opt/airflow/dags
