@@ -53,7 +53,7 @@ USER_DATA_COLUMNS = ['user_id', 'song_id', 'play_count']
 DBT_DIR = os.path.join(ROOT_FOLDER, 'dbt')
 DBT_PROFILE = 'million_song'
 DBT_PART_COMMAND = f'--project-dir {DBT_DIR} --profiles-dir {DBT_DIR} --profile {DBT_PROFILE}'
-DBT_COMMAND = f'dbt run {DBT_PART_COMMAND} && dbt test {DBT_PART_COMMAND}'
+DBT_COMMAND = f'dbt deps {DBT_PART_COMMAND} && dbt run {DBT_PART_COMMAND} && dbt test {DBT_PART_COMMAND}'
 
 # --- Other Constants ---
 DEFAULT_DECODING = 'utf-8'
