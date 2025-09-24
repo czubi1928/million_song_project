@@ -1,4 +1,7 @@
+# TODO: Use DuckDB to ETL data
 # TODO: Grafana integration
+# TODO: Make less logs from DAG, add metrics (download time, processing time etc.)
+# TODO: How to speed transofrming? Write this in readme section somewhere
 # TODO: Extract from S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
 # TODO: Tests
 # TODO: Create separate requirements.txt for Airflow container
@@ -12,6 +15,9 @@
 Wnioski:
 More knowledge about modeling data (facts, dims)
 More knowledge about business requirements
+
+
+REMEMBER to change line separator to LF
 
 # 🎵 Music Data Warehouse & Analytics Project
 
