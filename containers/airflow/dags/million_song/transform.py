@@ -132,11 +132,16 @@ def process_songs_to_parquet(client, raw_bucket: str, song_keys: list, staging_b
         output_key = raw_key.rsplit('.', 1)[0] + '.parquet'
 
         try:
-            if client.head_object(Bucket=staging_bucket, Key=output_key):
+            try:
+                client.head_object(Bucket=staging_bucket, Key=output_key)
                 logger.debug(f"File {output_key} exists in bucket {staging_bucket}.")
-                continue
-            else:
-                logger.info(f"File {output_key} don't exists in bucket {staging_bucket}.")
+                continue  # File exists, skip to next
+            except client.exceptions.ClientError as e:
+                if e.response['Error']['Code'] == '404':
+                    logger.info(f"File {output_key} does not exist in bucket {staging_bucket}.")
+                else:
+                    logger.error(f"Error checking existence of {output_key}: {e}")
+                    continue  # On other errors, skip to next
 
             # 1. READ the H5 file stream
             s3_object = client.get_object(Bucket=raw_bucket, Key=raw_key)
@@ -159,9 +164,15 @@ def process_songs_to_parquet(client, raw_bucket: str, song_keys: list, staging_b
                 final_df.to_parquet(buffer, engine='pyarrow', index=False)
 
                 # client.put_object(Bucket=staging_bucket, Key=output_key, Body=buffer.getvalue())
-                upload_file_to_bucket(client, staging_bucket, buffer.getvalue(), output_key)
-                logger.debug(f"Wrote merged song data for {raw_key} to s3://{staging_bucket}/{output_key}")
+                # upload_file_to_bucket(client, staging_bucket, buffer.getvalue(), output_key)
 
+                client.put_object(
+                    Bucket=staging_bucket,
+                    Key=output_key,
+                    Body=buffer.getvalue()  # Pass the raw byte content
+                )
+
+                logger.debug(f"Wrote merged song data for {raw_key} to s3://{staging_bucket}/{output_key}")
         except Exception as e:
             logger.error(f'Failed to process file key {raw_key}: {e}')
 
@@ -206,6 +217,17 @@ def process_users_to_parquet_chunked(client, raw_bucket: str, user_keys: list, s
 
                 # Construct the final staging key: users/file_chunk_N.parquet
                 output_key = f"{base_output_name}_chunk_{chunk_index}.parquet"
+
+                try:
+                    client.head_object(Bucket=staging_bucket, Key=output_key)
+                    logger.debug(f"File {output_key} exists in bucket {staging_bucket}.")
+                    continue  # File exists, skip to next
+                except client.exceptions.ClientError as e:
+                    if e.response['Error']['Code'] == '404':
+                        logger.info(f"File {output_key} does not exist in bucket {staging_bucket}.")
+                    else:
+                        logger.error(f"Error checking existence of {output_key}: {e}")
+                        continue  # On other errors, skip to next
 
                 buffer = io.BytesIO()
                 df_chunk.to_parquet(buffer, engine='pyarrow', index=False)

@@ -9,9 +9,6 @@ from botocore.exceptions import ClientError
 MINIO_LOGIN = os.getenv('MINIO_LOGIN')
 MINIO_PASSWORD = os.getenv('MINIO_PASSWORD')
 MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT')
-# MINIO_LOGIN = 'minio'
-# MINIO_PASSWORD = 'trN3FZfytfpMe4YJ'
-# MINIO_ENDPOINT = 'http://localhost:9000'
 
 logger = logging.getLogger(__name__)
 
@@ -152,5 +149,3 @@ def find_files_in_bucket(client: boto3.client, bucket_name: str) -> tuple[list, 
 
     logger.info(f'Found {len(song_files)} .h5 files and {len(user_files)} .txt files.')
     return song_files, user_files
-
-

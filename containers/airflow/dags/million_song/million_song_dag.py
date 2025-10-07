@@ -26,6 +26,10 @@ datasets = config.DATASETS_TO_DOWNLOAD
 temp_data_dir = config.TEMP_DATA_DIR
 database_path = config.DATABASE_PATH
 datasets_to_extract = config.H5_DATASETS_TO_PROCESS
+dbt_deps_command = config.DBT_DEPS_COMMAND
+dbt_run_command = config.DBT_RUN_COMMAND
+dbt_test_command = config.DBT_TEST_COMMAND
+
 
 logger = logging.getLogger(__name__)
 
@@ -183,27 +187,42 @@ def million_song_dag():
 
         logger.info('Task for transforming files to Parquet completed!')
 
-    @task(task_id='load_data_to_database')
-    def load_data_to_database_task():
-        """Load data from S3 to DuckDB database."""
+    @task(task_id='prepare_dbt_environment')
+    def prepare_dbt_environment_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'{dbt_deps_command}'
 
-        logger.info('Starting task for loading data into the database...')
+    @task(task_id='load_fact_and_dims_into_database')
+    def load_fact_and_dims_into_database_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'{dbt_run_command}'
 
-        client = create_client()
+    @task(task_id='test_data_quality')
+    def test_data_quality_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'{dbt_test_command}'
 
-        # Create a database connection
-        # conn = create_connection_with_database(database_path)
-
-        # Check if the connection was established successfully
-        if conn is None:
-            logger.error('Failed to create a connection to the database. Exiting...')
-            return
-
-        # Placeholder for actual load logic
-        # This would typically involve calling functions from load.py
-        # to process files from the raw bucket and load them into DuckDB.
-
-        logger.info('Task for loading data into the database completed!')
+    # @task(task_id='load_data_to_database')
+    # def load_data_to_database_task():
+    #     """Load data from S3 to DuckDB database."""
+    #
+    #     logger.info('Starting task for loading data into the database...')
+    #
+    #     client = create_client()
+    #
+    #     # Create a database connection
+    #     # conn = create_connection_with_database(database_path)
+    #
+    #     # Check if the connection was established successfully
+    #     if conn is None:
+    #         logger.error('Failed to create a connection to the database. Exiting...')
+    #         return
+    #
+    #     # Placeholder for actual load logic
+    #     # This would typically involve calling functions from load.py
+    #     # to process files from the raw bucket and load them into DuckDB.
+    #
+    #     logger.info('Task for loading data into the database completed!')
 
     # @task.bash(task_id='transform_task')
     # def transform_task(command: str) -> str:
@@ -237,10 +256,12 @@ def million_song_dag():
     #     conn.close()
 
     chain(
-        create_buckets_task(),
-        extract_datasets_task(),
-        transform_raw_files_to_parquet_task(),
-        # transform_task(DBT_COMMAND),
+        # create_buckets_task(),
+        # extract_datasets_task(),
+        # transform_raw_files_to_parquet_task(),
+        prepare_dbt_environment_task(),
+        load_fact_and_dims_into_database_task(),
+        test_data_quality_task(),
     )
     #
     # create_bucket_instance = create_buckets()
