@@ -10,7 +10,7 @@ UTILS_FOLDER = os.path.join(DAG_FOLDER, 'utils')
 # Define data directories relative to the DAGs folder
 # Ensure these directories exist or are created by your tasks
 DATA_DIR = os.path.join(ROOT_FOLDER, 'data')
-RAW_DATA_DIR = os.path.join(DATA_DIR, 'raw')
+TEMP_DATA_DIR = os.path.join(DATA_DIR, 'temp')
 
 # --- Object Storage Configuration ---
 MINIO_LOGIN = os.getenv('MINIO_LOGIN')

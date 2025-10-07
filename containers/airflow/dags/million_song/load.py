@@ -11,33 +11,29 @@ from duckdb import DuckDBPyConnection
 logger = logging.getLogger(__name__)
 
 
-def _create_connection_with_database(database: str) -> DuckDBPyConnection | None:
+def create_connection_with_database(database_path: str) -> DuckDBPyConnection | None:
     """
     Create a connection to the database.
-
-    :param database: Path to the DuckDB database file. If None, an in-memory database will be created.
-
+    :param database_path: Path to the DuckDB database file. If None, an in-memory database will be created.
     :return: DuckDBPyConnection object if successful, None otherwise.
     """
     try:
         logger.info('Starting connection to the DuckDB database...')
 
-        if database is None:
+        if database_path is None:
             # Default to an in-memory database if no path is provided
-            database = ":memory:"
+            database_path = ":memory:"
             logger.info("Using an in-memory DuckDB database...")
         else:
-            logger.info(f'Using DuckDB database file: {database}')
+            logger.info(f'Using DuckDB database file: {database_path}')
 
-        conn = duckdb.connect(database=database, read_only=False)
+        conn = duckdb.connect(database=database_path, read_only=False)
 
         logger.info(f'Connection to the DuckDB database established successfully!')
-
         return conn
     except Exception as e:
         logger.error(f'An error occurred while connecting to the database: {e}')
-
-        return None
+        raise
 
 
 def _execute_sql(conn: DuckDBPyConnection, sql: str) -> None:
@@ -256,22 +252,17 @@ def _transform_and_load_song_data(conn: DuckDBPyConnection, files: list, dataset
     """
     Processes the given .h5 file, extracts datasets, transforms them into DataFrames,
     and loads them into the PostgreSQL database.
-
     :param conn: DuckDBPyConnection object representing the connection to the database.
     :param files: List of paths to the .h5 files to be processed.
     :param datasets: List of interesting datasets to be processed.
     :param schema_name: The name of the schema in the database where the data will be loaded.
     :param decoding: The decoding format for string data.
-
     :return: None
     """
     logger.info('Starting processing of song dataset files...')
 
     for file in files:
-        # logger.info(f'Starting processing dataset file {file}...')
-
-        f_id = uuid.uuid4()  # Generate a unique id for each file
-
+        # logger.debug(f'Starting processing dataset file {file}...')
         try:
             with h5py.File(file, "r") as obj:
                 stack = [obj]  # Create a stack with the root object
@@ -351,7 +342,7 @@ def load(client, database_path: str, raw_data_dir: str, datasets: list, schema_n
     logger.info('Starting loading "Million Song" dataset into data warehouse...')
 
     # Create database connection
-    conn = _create_connection_with_database(database_path)
+    conn = create_connection_with_database(database_path)
 
     # Check if connection was established successfully
     if conn is None:
