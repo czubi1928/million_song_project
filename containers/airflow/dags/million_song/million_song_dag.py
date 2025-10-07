@@ -1,16 +1,21 @@
 # --- Imports ---
 import logging
+import os
+import shutil
+import sys
 
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
 
-# if DAG_FOLDER not in sys.path:
-#     sys.path.insert(0, DAG_FOLDER)
+current_dir = os.path.dirname(os.path.abspath(__file__))
+if current_dir not in sys.path:
+    sys.path.append(current_dir)
 
 import config
-# import extract
-# import load
-from utils.s3_utility import create_client, create_bucket
+from extract import get_filename_from_url, download_dataset, extract_archive, find_files_to_upload
+from transform import process_songs_to_parquet, process_users_to_parquet_chunked
+from utils.s3_utility import create_client, create_bucket, upload_file_to_bucket, count_files_in_bucket, \
+    find_files_in_bucket
 
 # from airflow.operators.python import get_current_context
 # from airflow.providers.amazon.aws.hooks.s3 import S3Hook
@@ -18,6 +23,10 @@ from utils.s3_utility import create_client, create_bucket
 # --- Declarations ---
 raw_bucket_name = config.RAW_BUCKET_NAME
 staging_bucket_name = config.STAGING_BUCKET_NAME
+datasets = config.DATASETS_TO_DOWNLOAD
+temp_data_dir = config.TEMP_DATA_DIR
+database_path = config.DATABASE_PATH
+datasets_to_extract = config.H5_DATASETS_TO_PROCESS
 
 logger = logging.getLogger(__name__)
 
@@ -51,26 +60,148 @@ logger = logging.getLogger(__name__)
 )
 def million_song_dag():
     @task(task_id='create_buckets')
-    def create_buckets():
+    def create_buckets_task():
         """Create buckets in the S3 object storage."""
+
+        logger.info('Starting task for creating buckets...')
+
         client = create_client()
+
         for bucket_name in [raw_bucket_name, staging_bucket_name]:
             create_bucket(client, bucket_name)
 
-    # @task(task_id='extract_task')
-    # def extract_task(raw_data_dir: str, datasets: dict):
-    #     client = MinioUtility('s3', MINIO_BUCKET_NAME)
-    #     extract(client, raw_data_dir, datasets)
-    #
-    # @task(task_id='load_task')
-    # def load_task(database_path: str, raw_data_dir: str, datasets: list, schema_name: str, decoding: str,
-    #               user_data_table_name: str, user_data_columns_name: list):
-    #     client = MinioUtility('s3', MINIO_BUCKET_NAME)
-    #     metrics = load(client, database_path, raw_data_dir, datasets, schema_name, decoding, user_data_table_name,
-    #                    user_data_columns_name)
-    #
-    #     return metrics
-    #
+        logger.info('Task for creating buckets completed!')
+
+    @task(task_id='extract_datasets')
+    def extract_datasets_task():
+        """Extracts the "Million Song" dataset from the specified URLs and uploads to S3."""
+
+        logger.info('Starting task for extracting datasets...')
+
+        client = create_client()
+
+        # Ensure the base temporary directory exists
+        try:
+            os.makedirs(temp_data_dir, exist_ok=True)
+            logger.debug(f'Temporary directory ensured at {temp_data_dir}.')
+        except PermissionError:
+            logger.error(f'Permission denied: Unable to create directory {temp_data_dir}.')
+            raise
+
+        for dataset_name, dataset_url in datasets.items():
+            logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
+
+            # Check if something already exists in the bucket
+            # If yes, skip the download and extraction
+            file_count = count_files_in_bucket(client, raw_bucket_name, dataset_name)
+            if file_count > 0:
+                logger.warning(
+                    f'Bucket "{raw_bucket_name}" already contains {file_count} files for dataset "{dataset_name}". '
+                    f'Skipping download and extraction...')
+                continue
+
+            # Get the filename from the URL
+            filename = get_filename_from_url(dataset_url)
+
+            # Define paths
+            file_folder = str(os.path.join(temp_data_dir, dataset_name))
+            file_path = str(os.path.join(file_folder, filename))
+
+            # Ensure the directory exists
+            os.makedirs(file_folder, exist_ok=True)
+
+            # Download dataset
+            download_dataset(dataset_url, filename, file_path)
+
+            # Extract dataset
+            extract_archive(filename, file_folder, file_path)
+
+            # Delete archive file
+            if os.path.exists(file_path):
+                try:
+                    os.remove(file_path)
+                except OSError as e:
+                    # This catches potential issues like permission errors even if the file exists
+                    logger.warning(f'Error deleting archive {file_path}: {e}')
+
+            # Find extracted files and upload to "s3" bucket
+            files_to_upload = find_files_to_upload(file_folder)
+
+            for file_path, object_path in files_to_upload.items():
+                upload_file_to_bucket(client, raw_bucket_name, file_path, object_path)
+
+        # Clean up temporary directory
+        if os.path.exists(temp_data_dir):
+            shutil.rmtree(temp_data_dir)
+
+        logger.info('Task for extracting datasets completed!')
+
+    @task(task_id='transform_raw_files_to_parquet')
+    def transform_raw_files_to_parquet_task():
+        """Transform files in the raw bucket to Parquet format and upload to staging bucket."""
+
+        logger.info('Starting task for transforming files to Parquet...')
+
+        client = create_client()
+
+        # Ensure the base temporary directory exists
+        try:
+            os.makedirs(temp_data_dir, exist_ok=True)
+            logger.debug(f'Temporary directory ensured at {temp_data_dir}.')
+        except PermissionError:
+            logger.error(f'Permission denied: Unable to create directory {temp_data_dir}.')
+            raise
+
+        song_keys, user_keys = find_files_in_bucket(client, raw_bucket_name)
+
+        # Process the song (.h5) files
+        if song_keys:
+            process_songs_to_parquet(
+                client=client,
+                raw_bucket=raw_bucket_name,
+                song_keys=song_keys,
+                staging_bucket=staging_bucket_name,
+                datasets_to_extract=datasets_to_extract,
+                decoding='utf-8'
+            )
+        else:
+            logger.warning("No song files found to process.")
+
+        # Process the user (.txt) files
+        if user_keys:
+            process_users_to_parquet_chunked(
+                client=client,
+                raw_bucket=raw_bucket_name,
+                user_keys=user_keys,
+                staging_bucket=staging_bucket_name
+            )
+        else:
+            logger.warning("No user files found to process.")
+
+        logger.info('Task for transforming files to Parquet completed!')
+
+    @task(task_id='load_data_to_database')
+    def load_data_to_database_task():
+        """Load data from S3 to DuckDB database."""
+
+        logger.info('Starting task for loading data into the database...')
+
+        client = create_client()
+
+        # Create a database connection
+        # conn = create_connection_with_database(database_path)
+
+        # Check if the connection was established successfully
+        if conn is None:
+            logger.error('Failed to create a connection to the database. Exiting...')
+            return
+
+        # Placeholder for actual load logic
+        # This would typically involve calling functions from load.py
+        # to process files from the raw bucket and load them into DuckDB.
+
+        logger.info('Task for loading data into the database completed!')
+
     # @task.bash(task_id='transform_task')
     # def transform_task(command: str) -> str:
     #     return f'{command}'
@@ -103,11 +234,9 @@ def million_song_dag():
     #     conn.close()
 
     chain(
-        create_buckets(),
-        # extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD),
-        # # PROBLEM HERE
-        # load_task(DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME, DEFAULT_DECODING,
-        #           USER_DATA_TABLE_NAME, USER_DATA_COLUMNS),
+        create_buckets_task(),
+        extract_datasets_task(),
+        transform_raw_files_to_parquet_task(),
         # transform_task(DBT_COMMAND),
     )
     #
