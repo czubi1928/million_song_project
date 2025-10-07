@@ -1,4 +1,3 @@
-# --- Imports ---
 import logging
 import os
 import shutil
@@ -177,6 +176,10 @@ def million_song_dag():
             )
         else:
             logger.warning("No user files found to process.")
+
+        # Clean up temporary directory
+        if os.path.exists(temp_data_dir):
+            shutil.rmtree(temp_data_dir)
 
         logger.info('Task for transforming files to Parquet completed!')
 
