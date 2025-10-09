@@ -1,0 +1,11 @@
+# models/staging/sources.yml
+
+version: 2
+
+sources:
+  - name: staging
+    tables:
+      - name: songs
+        identifier: "read_parquet('s3://million-song-bucket-staging/song_dataset/*.parquet')"
+      - name: users
+        identifier: "read_parquet('s3://million-song-bucket-staging/user_dataset/*.parquet')"
