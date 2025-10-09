@@ -1,7 +1,23 @@
+# profiles.yml
+
 million_song:
   target: dev
   outputs:
     dev:
       type: duckdb
       path: '/opt/airflow/data/million_song.db'
-      schema: 'warehouse'  # This is the schema where your models will be created
+      schema: 'warehouse'
+      extensions:
+        - httpfs
+        - parquet
+      pragmas:
+        - "temp_directory='/opt/airflow/data/temp.tmp'"
+      settings:
+        # --- CHANGE THIS ---
+        s3_endpoint: "{{ env_var('MINIO_ENDPOINT').replace('http://', '') }}"
+        # --- AND ADD THIS ---
+        s3_url_style: 'path'
+        # -------------------
+        s3_access_key_id: '{{ env_var("MINIO_LOGIN") }}'
+        s3_secret_access_key: '{{ env_var("MINIO_PASSWORD") }}'
+        s3_use_ssl: false # Good to add for local http connections

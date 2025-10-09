@@ -16,9 +16,6 @@ from transform import process_songs_to_parquet, process_users_to_parquet_chunked
 from utils.s3_utility import create_client, create_bucket, upload_file_to_bucket, count_files_in_bucket, \
     find_files_in_bucket
 
-# from airflow.operators.python import get_current_context
-# from airflow.providers.amazon.aws.hooks.s3 import S3Hook
-
 # --- Declarations ---
 raw_bucket_name = config.RAW_BUCKET_NAME
 staging_bucket_name = config.STAGING_BUCKET_NAME
@@ -26,10 +23,16 @@ datasets = config.DATASETS_TO_DOWNLOAD
 temp_data_dir = config.TEMP_DATA_DIR
 database_path = config.DATABASE_PATH
 datasets_to_extract = config.H5_DATASETS_TO_PROCESS
-dbt_deps_command = config.DBT_DEPS_COMMAND
-dbt_run_command = config.DBT_RUN_COMMAND
-dbt_test_command = config.DBT_TEST_COMMAND
+dbt_part_command = config.DBT_PART_COMMAND
 
+# --- Define the necessary environment variables here ---
+DBT_MINIO_ENV = {
+    # 1. Standard AWS Variables (CRITICAL for DuckDB persistence)
+    'AWS_ENDPOINT_URL': 'http://localhost:9000',
+    'AWS_ACCESS_KEY_ID': 'minio',
+    'AWS_SECRET_ACCESS_KEY': 'trN3FZfytfpMe4YJ',
+    'AWS_ALLOW_HTTP': 'true',
+}
 
 logger = logging.getLogger(__name__)
 
@@ -187,20 +190,67 @@ def million_song_dag():
 
         logger.info('Task for transforming files to Parquet completed!')
 
-    @task(task_id='prepare_dbt_environment')
+    # @task(task_id='create_database')
+    # def create_database_task():
+    #     """Create the DuckDB database file if it doesn't exist."""
+    #
+    #     try:
+    #         conn = duckdb.connect(database=database_path, read_only=False)
+    #         logger.info(f'Connection to the DuckDB database established successfully!')
+    #         conn.close()
+    #     except IOError:
+    #         logger.info(f'IOError: Unable to access or create the database file at {database_path}.')
+    #     except Exception as e:
+    #         logger.error(f'An error occurred while connecting to the database: {e}')
+    #         raise
+
+    @task.bash(task_id='prepare_dbt_environment')
     def prepare_dbt_environment_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
-        return f'{dbt_deps_command}'
+        """Prepare the DBT environment by installing dependencies."""
+        return f'dbt deps {dbt_part_command}'
 
-    @task(task_id='load_fact_and_dims_into_database')
-    def load_fact_and_dims_into_database_task() -> str:
+    @task.bash(task_id='create_dim_artists_table')
+    def create_dim_artists_table_task() -> str:
         """Load fact and dimension tables into the DuckDB database using DBT."""
-        return f'{dbt_run_command}'
+        return f'dbt run --select dim_artists {dbt_part_command}'
 
-    @task(task_id='test_data_quality')
+    @task.bash(task_id='create_dim_songs_table')
+    def create_dim_songs_table_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'dbt run --select dim_songs {dbt_part_command}'
+
+    @task.bash(task_id='create_dim_users_table')
+    def create_dim_users_table_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'dbt run --select dim_users {dbt_part_command}'
+
+    @task.bash(task_id='create_fact_plays_table')
+    def create_fact_plays_table_task() -> str:
+        """Load fact and dimension tables into the DuckDB database using DBT."""
+        return f'dbt run --select fact_plays {dbt_part_command}'
+
+    @task.bash(task_id='test_data_quality')
     def test_data_quality_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
-        return f'{dbt_test_command}'
+        """Run data quality tests using DBT."""
+        return f'dbt test {dbt_part_command}'
+
+    @task.bash(task_id='create_dbt_docs')
+    def create_dbt_docs_task() -> str:
+        """Run data quality tests using DBT."""
+        return f'dbt docs generate {dbt_part_command}'
+
+    chain(
+        create_buckets_task(),
+        extract_datasets_task(),
+        transform_raw_files_to_parquet_task(),
+        prepare_dbt_environment_task(),
+        create_dim_artists_table_task(),
+        create_dim_songs_table_task(),
+        create_dim_users_table_task(),
+        create_fact_plays_table_task(),
+        test_data_quality_task(),
+        create_dbt_docs_task(),
+    )
 
     # @task(task_id='load_data_to_database')
     # def load_data_to_database_task():
@@ -255,14 +305,6 @@ def million_song_dag():
     #     cur.close()
     #     conn.close()
 
-    chain(
-        # create_buckets_task(),
-        # extract_datasets_task(),
-        # transform_raw_files_to_parquet_task(),
-        prepare_dbt_environment_task(),
-        load_fact_and_dims_into_database_task(),
-        test_data_quality_task(),
-    )
     #
     # create_bucket_instance = create_buckets()
     #

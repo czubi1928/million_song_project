@@ -35,7 +35,5 @@ SELECT {{ dbt_utils.generate_surrogate_key(['song_id']) }} AS song_sk,
                   WHEN loudness > 0 THEN NULL
                   ELSE loudness
               END)::NUMERIC, 2) AS loudness
-FROM {{ source('staging', 'analysis_songs') }}
-         JOIN {{ source('staging', 'metadata_songs') }} USING (id)
-         JOIN {{ source('staging', 'musicbrainz_songs') }} USING (id)
+FROM {{ var('songs_source') }}
 ORDER BY song_id

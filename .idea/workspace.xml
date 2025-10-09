@@ -4,7 +4,75 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Implemented another approach to ELT process (reading files from s3 and transform)" />
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Developed DBT in Docker">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/load.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/CHANGELOG.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/MANIFEST.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/plugin.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/140.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/140.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/351.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/351.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/619.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/619.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/78.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/78.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/plugin.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/CHANGELOG.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/MANIFEST.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js.map" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/plugin.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/dbt_project.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/dbt_project.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/one_big_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/sources.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/sources.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/profiles.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/profiles.yml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -44,28 +112,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python._tests.executor": "Debug",
-    "Python.tests.executor": "Debug",
-    "Python.testy.executor": "Debug",
-    "Python.the_same_test_ad_up.executor": "Debug",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "SHELLCHECK.PATH": "C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/containers/airflow/dags/million_song/utils",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python._tests.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.tests.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.testy.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.the_same_test_ad_up.executor&quot;: &quot;Debug&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/dbt/models&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp\user_dataset" />
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\dags\million_song\utils" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\dags\million_song" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\superset" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\olx" />
@@ -170,7 +238,23 @@
       <option name="project" value="LOCAL" />
       <updated>1759828851522</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="Implemented another approach to ELT process (reading files from s3 and transform)">
+      <option name="closed" value="true" />
+      <created>1759829295147</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1759829295147</updated>
+    </task>
+    <task id="LOCAL-00012" summary="Fixed transforming files into parquet steps">
+      <option name="closed" value="true" />
+      <created>1759836600741</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1759836600741</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -192,7 +276,8 @@
     <MESSAGE value="Added Grafana" />
     <MESSAGE value="Modified DAG logic" />
     <MESSAGE value="Implemented another approach to ELT process (reading files from s3 and transform)" />
-    <option name="LAST_COMMIT_MESSAGE" value="Implemented another approach to ELT process (reading files from s3 and transform)" />
+    <MESSAGE value="Fixed transforming files into parquet steps" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fixed transforming files into parquet steps" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

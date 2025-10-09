@@ -4,6 +4,8 @@
 # TODO: Better logging in Airflow (i.e. how much files were skipped durning uploading for bucket)
 # TODO: DBT via Docker - https://docs.getdbt.com/docs/core/docker-install
 # TODO: Tests DBT
+# TODO: Generate DBT docs and paste into project (docs folder)
+# TODO: Develop NGINX for DBT docs
 # TODO: Create separate requirements.txt for Airflow container
 # TODO: Grafana integration
 # TODO: Take metrics for Grafana from Airflow DB?
@@ -20,7 +22,8 @@
 Wnioski:
 More knowledge about modeling data (facts, dims)
 More knowledge about business requirements
-
+Problem with duckdb driver - i struggling a lot of time with wrong version (1.3.1). i switch to 1.1.1 and everything works fine!
+write about struggling with resources (memory, cpu) - docker desktop settings
 
 REMEMBER to change line separator to LF
 
