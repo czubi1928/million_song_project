@@ -1,6 +1,3 @@
-# TODO: If extracting, find first if s3 is empty, then extract (download)
-# TODO: Extract from S3 (MinIO). Read about Data Lakehouse, Apache Iceberg etc.
-# TODO: Use DuckDB to ETL data
 # TODO: Better logging in Airflow (i.e. how much files were skipped durning uploading for bucket)
 # TODO: DBT via Docker - https://docs.getdbt.com/docs/core/docker-install
 # TODO: Tests DBT

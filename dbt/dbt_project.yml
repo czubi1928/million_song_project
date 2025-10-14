@@ -1,10 +1,7 @@
-# dbt_project.yml
-
 name: 'million_song'
 profile: 'million_song'
 config-version: 2
 
-# (Keep your model-paths, target-path, etc. as they were)
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -16,21 +13,11 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
-# ===================================================================
-# THE NEW, DEFINITIVE CONFIGURATION
-# ===================================================================
 vars:
   songs_source: "read_parquet('s3://million-song-bucket-staging/song_dataset/*.parquet')"
   users_source: "read_parquet('s3://million-song-bucket-staging/user_dataset/*.parquet')"
-# ===================================================================
 
 models:
   million_song:
     warehouse:
       +materialized: table
-
-# --- YOU CAN NOW SAFELY DELETE THE ENTIRE `sources:` BLOCK ---
-# sources:
-#   million_song:
-#     staging:
-#       quoting: ...

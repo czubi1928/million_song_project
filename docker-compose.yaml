@@ -43,6 +43,7 @@ x-airflow-common:
     - ./dbt:/opt/airflow/dbt
     - ./logs/airflow:/opt/airflow/logs
     - ./logs/dbt:/opt/airflow/dbt/logs
+    - ./docs:/opt/airflow/dbt/logs
   user: "${AIRFLOW_UID}:${AIRFLOW_GID}"
   depends_on:
     &airflow-common-depends-on
