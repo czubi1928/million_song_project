@@ -51,12 +51,12 @@ models:
         description: Text representation of the song's mode (Major/Minor).
         tests:
           - accepted_values:
-              values: ['Minor', 'Major']
+              values: [ 'Minor', 'Major' ]
       - name: key
         description: Text representation of the song's key.
         tests:
           - accepted_values:
-              values: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+              values: [ 'C','C#','D','D#','E','F','F#','G','G#','A','A#','B' ]
       - name: loudness
         description: Loudness of the song in dB.
   - name: dim_users

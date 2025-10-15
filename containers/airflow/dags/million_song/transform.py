@@ -5,8 +5,6 @@ import h5py
 import numpy as np
 import pandas as pd
 
-from utils.s3_utility import upload_file_to_bucket
-
 logger = logging.getLogger(__name__)
 
 
@@ -25,7 +23,6 @@ def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -
             })
             # for col in ["song_id", "title", "release", "artist_id", "name", "location"]:
             #     df[col] = df[col].apply(lambda x: x.decode(decoding))
-
 
         # 2. Rename and Clean Columns based on the specific dataset (using the established structures)
         # if table_name == "analysis_songs":
