@@ -1,5 +1,3 @@
-# profiles.yml
-
 million_song:
   target: dev
   outputs:
@@ -17,4 +15,4 @@ million_song:
         s3_url_style: 'path'
         s3_access_key_id: '{{ env_var("MINIO_LOGIN") }}'
         s3_secret_access_key: '{{ env_var("MINIO_PASSWORD") }}'
-        s3_use_ssl: false # Good to add for local http connections
+        s3_use_ssl: false

@@ -43,7 +43,6 @@ x-airflow-common:
     - ./dbt:/opt/airflow/dbt
     - ./logs/airflow:/opt/airflow/logs
     - ./logs/dbt:/opt/airflow/dbt/logs
-    - ./docs:/opt/airflow/dbt/logs
   user: "${AIRFLOW_UID}:${AIRFLOW_GID}"
   depends_on:
     &airflow-common-depends-on
@@ -117,31 +116,57 @@ services:
       timeout: 20s
       retries: 3
 
-  grafana:
-     image: grafana/grafana:latest
-     restart: unless-stopped
-     ports:
-       - "3000:3000"
-     volumes:
-       - ./containers/grafana/data:/var/lib/grafana
-       - ./containers/grafana/plugins:/var/lib/grafana/plugins
-       - ./containers/grafana/provisioning:/etc/grafana/provisioning
-       - ./logs/grafana:/var/log/grafana
-     networks:
-       - network
-     env_file:
-       - ./.env
-     environment:
-       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
-       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
-       GF_DATABASE_USER: ${GRAFANA_USER}
-       GF_DATABASE_PASSWORD: ${GRAFANA_PASSWORD}
-       GF_DATABASE_HOST: ${POSTGRES_HOST}
-       GF_DATABASE_PORT: ${POSTGRES_PORT}
-       GF_DATABASE_NAME: ${POSTGRES_DB}
-     depends_on:
-       postgres:
-         condition: service_healthy
+#  grafana:
+#     image: grafana/grafana:latest
+#     restart: unless-stopped
+#     ports:
+#       - "3000:3000"
+#     volumes:
+#       - ./containers/grafana/data:/var/lib/grafana
+#       - ./containers/grafana/plugins:/var/lib/grafana/plugins
+#       - ./containers/grafana/provisioning:/etc/grafana/provisioning
+#       - ./logs/grafana:/var/log/grafana
+#     networks:
+#       - network
+#     env_file:
+#       - ./.env
+#     environment:
+#       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+#       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+#       GF_DATABASE_USER: ${GRAFANA_USER}
+#       GF_DATABASE_PASSWORD: ${GRAFANA_PASSWORD}
+#       GF_DATABASE_HOST: ${POSTGRES_HOST}
+#       GF_DATABASE_PORT: ${POSTGRES_PORT}
+#       GF_DATABASE_NAME: ${POSTGRES_DB}
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+
+  dbt:
+    container_name: dbt_docs
+    build:
+      context: ./containers/dbt
+      dockerfile: Dockerfile
+    env_file:
+      - ./.env
+    environment:
+      MINIO_ROOT_USER: ${MINIO_LOGIN}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+      MINIO_ENDPOINT_URL: ${MINIO_ENDPOINT}
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./dbt:/usr/src/dbt/dbt_project
+      - ./logs/dbt:/root/.dbt/logs
+    working_dir: /usr/src/dbt/dbt_project
+    restart: unless-stopped
+    networks:
+      - network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8081" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   superset:
     build:
@@ -381,6 +406,7 @@ volumes:
   postgres-volume:
   redis-volume:
   minio-volume:
+  dbt-volume:
 
 networks:
   network:

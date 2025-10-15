@@ -1,13 +1,12 @@
+# TODO: Grafana integration, Take metrics for Grafana from Airflow DB?
+# TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
+# TODO: Update .\assets\images\data_warehouse_design.png
+# TODO: Use Pep8 (for pycharm template) or flake8
+
 # TODO: Better logging in Airflow (i.e. how much files were skipped durning uploading for bucket)
 # TODO: DBT via Docker - https://docs.getdbt.com/docs/core/docker-install
 # TODO: Tests DBT
-# TODO: Generate DBT docs and paste into project (docs folder)
-# TODO: Develop NGINX for DBT docs
 # TODO: Create separate requirements.txt for Airflow container
-# TODO: Grafana integration
-# TODO: Take metrics for Grafana from Airflow DB?
-# TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
-# TODO: Update .\assets\images\data_warehouse_design.png
 # TODO: Grafana still need Postgres env.?
 
 # TODO: How to speed transofrming? Write this in readme section somewhere
@@ -23,6 +22,8 @@ Problem with duckdb driver - i struggling a lot of time with wrong version (1.3.
 write about struggling with resources (memory, cpu) - docker desktop settings
 
 REMEMBER to change line separator to LF
+
+add info about docs dbt
 
 # 🎵 Music Data Warehouse & Analytics Project
 
