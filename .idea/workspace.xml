@@ -4,74 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Developed DBT in Docker">
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Configured Superset dashboard adn charts">
+      <change afterPath="$PROJECT_DIR$/containers/dbt/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/containers/dbt/entrypoint.sh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/load.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/airflow/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js.LICENSE.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/906.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/MANIFEST.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/plugin.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js.LICENSE.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/14.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/140.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/140.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/351.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/351.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/619.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/619.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/78.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/78.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/plugin.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js.LICENSE.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/516.js.map" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/MANIFEST.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/MANIFEST.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js.map" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js.map" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/plugin.json" beforeDir="false" afterPath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/plugin.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dbt/dbt_project.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/dbt_project.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_artists.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_songs.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/dim_users.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/one_big_table.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/sources.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/sources.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/sources.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/sources.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/dbt/profiles.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/profiles.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -254,7 +197,15 @@
       <option name="project" value="LOCAL" />
       <updated>1759836600741</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="Configured Superset dashboard adn charts">
+      <option name="closed" value="true" />
+      <created>1760434405841</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1760434405841</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -277,7 +228,8 @@
     <MESSAGE value="Modified DAG logic" />
     <MESSAGE value="Implemented another approach to ELT process (reading files from s3 and transform)" />
     <MESSAGE value="Fixed transforming files into parquet steps" />
-    <option name="LAST_COMMIT_MESSAGE" value="Fixed transforming files into parquet steps" />
+    <MESSAGE value="Configured Superset dashboard adn charts" />
+    <option name="LAST_COMMIT_MESSAGE" value="Configured Superset dashboard adn charts" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

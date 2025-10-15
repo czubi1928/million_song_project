@@ -9,9 +9,6 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 target-path: "target"
-clean-targets:
-  - "target"
-  - "dbt_packages"
 
 vars:
   songs_source: "read_parquet('s3://million-song-bucket-staging/song_dataset/*.parquet')"
