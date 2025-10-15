@@ -1,24 +1,34 @@
 # TODO: Grafana integration, Take metrics for Grafana from Airflow DB?
+
 # TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
+
 # TODO: Update .\assets\images\data_warehouse_design.png
+
 # TODO: Use Pep8 (for pycharm template) or flake8
 
 # TODO: Better logging in Airflow (i.e. how much files were skipped durning uploading for bucket)
+
 # TODO: DBT via Docker - https://docs.getdbt.com/docs/core/docker-install
+
 # TODO: Tests DBT
+
 # TODO: Create separate requirements.txt for Airflow container
+
 # TODO: Grafana still need Postgres env.?
 
 # TODO: How to speed transofrming? Write this in readme section somewhere
+
 # TODO: Data Modeling:
-  *   Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
-  *   Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
-  *   Dobre rozumienie normalizacji / denormalizacji i projektowania wydajnych struktur danych.
+
+* Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
+* Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
+* Dobre rozumienie normalizacji / denormalizacji i projektowania wydajnych struktur danych.
 
 Wnioski:
 More knowledge about modeling data (facts, dims)
 More knowledge about business requirements
-Problem with duckdb driver - i struggling a lot of time with wrong version (1.3.1). i switch to 1.1.1 and everything works fine!
+Problem with duckdb driver - i struggling a lot of time with wrong version (1.3.1). i switch to 1.1.1 and everything
+works fine!
 write about struggling with resources (memory, cpu) - docker desktop settings
 
 REMEMBER to change line separator to LF
@@ -35,7 +45,8 @@ modeling, ETL/ELT pipeline creation, and analytical querying.
 
 ## 🚀 Project Goal
 
-Model is a data warehouse that transforms raw song and user data into a clean, query-friendly star schema. Enable analysts
+Model is a data warehouse that transforms raw song and user data into a clean, query-friendly star schema. Enable
+analysts
 to efficiently query the data for insights on music trends, user behavior, and artist popularity.
 
 ---
