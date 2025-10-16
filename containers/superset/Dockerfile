@@ -15,6 +15,8 @@ RUN /app/.venv/bin/python -m ensurepip && \
 
 RUN /app/.venv/bin/python -c "import duckdb_engine; import duckdb; print('DuckDB OK')"
 
+RUN chown -R 1000:1000 /app
+
 RUN usermod -aG root superset
 
 

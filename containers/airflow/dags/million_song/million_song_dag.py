@@ -40,28 +40,60 @@ logger = logging.getLogger(__name__)
 # --- DAG Definition ---
 @dag(
     dag_id='million_song_dag',  # Unique DAG ID for Airflow UI
-    schedule='@once',  # Defines how often the DAG runs (e.g., '@daily', None, cron string)
-    catchup=False,  # Set to True if you want Airflow to run for past missed schedules
+    schedule='@once',  # Runs once on Airflow startup when the DAG is unpaused
+    catchup=False,  # Prevents backfilling of historical runs
     dagrun_timeout=None,
-    tags=['million-song', 'elt', 'data-processing', 'modular', 'minio', 'duckdb'],
+    tags=['million-song', 'lakehouse', 'elt', 'minio', 'duckdb', 'dbt', 'parquet'],
+    is_paused_upon_creation=False,  # Automatically unpause DAG on startup
     doc_md="""
-    ### Million Song Dataset ELT Pipeline (Modular Structure)
+    ### Million Song Dataset - Lakehouse ELT Pipeline
 
-    This DAG orchestrates the download, extraction, loading, and transformation
-    of the Million Song Dataset using a modular structure with separate files
-    for configuration and task logic.
+    This DAG implements a modern lakehouse architecture for processing the Million Song Dataset,
+    orchestrating data extraction, transformation to Parquet format, storage in MinIO (S3-compatible),
+    and analytical table creation using dbt and DuckDB.
+
+    **Architecture Pattern:**
+    - **Data Lake:** MinIO object storage with raw and staging buckets
+    - **File Format:** Parquet for efficient columnar storage
+    - **Transformation Engine:** dbt (Data Build Tool) for SQL-based transformations
+    - **Analytics Database:** DuckDB querying Parquet files directly from MinIO
+    - **Schema Design:** Star schema with fact and dimension tables
 
     **Project Structure:**
-    - `utils/`: A Python package containing modules for specific ELT steps:
-        - `extract.py`: Handles downloading and unarchiving data.
-        - `load.py`: Processes HDF5 files, loads data into DuckDB.
-        - `transform.py`: Placeholder for post-load transformations.
-    - `million_song_dag.py`: Defines the DAG structure, task dependencies, and orchestrates calls to the task logic functions.
+    - `config.py`: Configuration settings (bucket names, paths, datasets URLs)
+    - `extract.py`: Dataset download, extraction, and upload to MinIO raw bucket
+    - `transform.py`: Raw file processing (HDF5 → Parquet, TXT → Parquet)
+    - `utils/s3_utility.py`: MinIO/S3 client operations (bucket creation, file upload/download)
+    - `million_song_dag.py`: DAG definition and task orchestration
+    - `dbt/models/`: dbt models for dimensional modeling (dim_artists, dim_songs, dim_users, fact_plays)
+
+    **Data Sources:**
+    - **Million Song Dataset Subset:** 10,000 songs in HDF5 format with metadata (artist, title, year, tempo, key, mode, etc.)
+    - **Taste Profile Subset:** User listening history with play counts (user_id, song_id, play_count triplets)
 
     **Pipeline Flow:**
-    1.  **Extract:** Downloads raw archives (`.tar.gz`, `.zip`) to the `data/raw` directory.
-    2.  **Load:** Processes the downloaded archives, transforms HDF5 datasets into DuckDB tables within the `landing` schema, and loads user triplet data.
-    3.  **Transform:** A placeholder task for further data manipulation after loading.
+    1. **Create Buckets:** Initialize MinIO buckets (`raw` and `staging`) for data lake storage
+    2. **Extract Datasets:** Download archives from URLs, extract files, upload to `raw` bucket
+    3. **Transform to Parquet:** 
+       - Process HDF5 files → extract song/artist attributes → convert to Parquet → upload to `staging` bucket
+       - Process TXT files → parse user listening data → convert to Parquet → upload to `staging` bucket
+    4. **Prepare dbt Environment:** Install dbt dependencies and configure DuckDB connection with MinIO
+    5. **Create Dimension Tables:** Run dbt models to build `dim_artists`, `dim_songs`, `dim_users` from staging Parquet files
+    6. **Create Fact Table:** Run dbt model to build `fact_plays` (user-song plays with play counts)
+    7. **Test Data Quality:** Execute dbt tests (uniqueness, referential integrity, accepted values)
+    8. **Generate Documentation:** Create dbt docs with data lineage and catalog
+
+    **Output Schema (Star Schema):**
+    - `dim_artists` - Artist dimension (artist_sk, artist_id, name, location, latitude, longitude)
+    - `dim_songs` - Song dimension (song_sk, song_id, title, release, year, duration, tempo, key, mode, loudness)
+    - `dim_users` - User dimension (user_sk, user_id)
+    - `fact_plays` - Fact table (play_sk, artist_sk, song_sk, user_sk, play_count)
+
+    **Key Features:**
+    - Idempotent execution: Skips download/extraction if data already exists in buckets
+    - Chunked processing: Handles large user data files with memory-efficient streaming
+    - Data quality testing: 27+ dbt tests validate schema, relationships, and business rules
+    - Auto-generated documentation: dbt docs provide searchable data catalog with lineage
     """
 )
 def million_song_dag():
