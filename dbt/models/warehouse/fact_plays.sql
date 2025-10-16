@@ -1,4 +1,4 @@
-SELECT {{ dbt_utils.generate_surrogate_key(['du.user_sk', 'ds.song_sk', 'da.artist_sk']) }} AS play_pk,
+SELECT {{ dbt_utils.generate_surrogate_key(['du.user_sk', 'ds.song_sk', 'da.artist_sk']) }} AS play_sk,
        da.artist_sk,
        ds.song_sk,
        du.user_sk,
