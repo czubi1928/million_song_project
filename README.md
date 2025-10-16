@@ -1,16 +1,18 @@
 # 🎵 Million Song Data Engineering Pipeline
 
+![dashboard_preview](/assets/images/dashboard_preview.jpg)
+
 A production-ready data engineering project that builds an end-to-end analytics pipeline for music streaming data. This
 project demonstrates modern data engineering practices by orchestrating ELT workflows with Apache Airflow, transforming
 data with dbt, storing artifacts in MinIO (S3-compatible storage), and visualizing insights through Apache Superset.
 Transformed data from the bucket is loaded into DuckDB, where dimensional and fact tables are created for analytical
 queries. Built as a comprehensive portfolio piece showcasing real-world data platform architecture.
 
-- FOTO OF DASHBOARDS
-
 ---
 
 ## 📋 Table of Contents
+
+![dbt_docs_preview](/assets/images/dbt_docs_preview.png)
 
 - [Project Overview](#-project-overview)
 - [Technology Stack](#-technology-stack)
@@ -237,15 +239,6 @@ Star schema centered on song play events with dimensions for songs, artists, and
 
 ## 🚀 Setup Instructions
 
-### Prerequisites
-
-- Docker Desktop (installed and running)
-- **8GB+ RAM allocated to Docker** (Critical: Configure in Docker Desktop → Settings → Resources)
-- **4+ CPU cores allocated to Docker** for optimal performance
-
-**Important:** Insufficient Docker resources will cause pipeline failures and performance issues. Ensure adequate RAM
-and CPU allocation before starting services.
-
 ### Quick Start
 
 1. **Clone and prepare environment**
@@ -259,15 +252,15 @@ and CPU allocation before starting services.
    docker-compose up -d
    ```
 
-3. **Access web interfaces**
+3. **Access web interfaces** (all credentials are set in the `.env` file)
     - **Airflow UI**: http://localhost:8080 (default: airflow/airflow)
+    - **MinIO Console**: http://localhost:9001
     - **Superset**: http://localhost:8088
     - **dbt Docs**: http://localhost:8081 - Auto-generated data catalog with table descriptions, column lineage, and
       data quality test results
-    - **MinIO Console**: http://localhost:9001
 
 4. **Trigger the pipeline**
-   Navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
+   Trigger should activate automatically. If not, navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
 
 ---
 
