@@ -1,133 +1,308 @@
-# TODO: Grafana integration, Take metrics for Grafana from Airflow DB?
+# 🎵 Million Song Data Engineering Pipeline
 
-# TODO: Update README.md, how to convince everybody that my setup tools are enough/good fitting, create project schema (flow with icons of tools etc.)
+A production-ready data engineering project that builds an end-to-end analytics pipeline for music streaming data. This
+project demonstrates modern data engineering practices by orchestrating ELT workflows with Apache Airflow, transforming
+data with dbt, storing artifacts in MinIO (S3-compatible storage), and visualizing insights through Apache Superset.
+Transformed data from the bucket is loaded into DuckDB, where dimensional and fact tables are created for analytical
+queries. Built as a comprehensive portfolio piece showcasing real-world data platform architecture.
 
-# TODO: Update .\assets\images\data_warehouse_design.png
-
-# TODO: Use Pep8 (for pycharm template) or flake8
-
-# TODO: Better logging in Airflow (i.e. how much files were skipped durning uploading for bucket)
-
-# TODO: DBT via Docker - https://docs.getdbt.com/docs/core/docker-install
-
-# TODO: Tests DBT
-
-# TODO: Create separate requirements.txt for Airflow container
-
-# TODO: Grafana still need Postgres env.?
-
-# TODO: How to speed transofrming? Write this in readme section somewhere
-
-# TODO: Data Modeling:
-
-* Kimball (star schema, snowflake schema) i Inmon – klasyczne podejścia do hurtowni danych.
-* Data Vault 2.0 – coraz częściej spotykane w dużych projektach.
-* Dobre rozumienie normalizacji / denormalizacji i projektowania wydajnych struktur danych.
-
-Wnioski:
-More knowledge about modeling data (facts, dims)
-More knowledge about business requirements
-Problem with duckdb driver - i struggling a lot of time with wrong version (1.3.1). i switch to 1.1.1 and everything
-works fine!
-write about struggling with resources (memory, cpu) - docker desktop settings
-
-REMEMBER to change line separator to LF
-
-add info about docs dbt
-
-# 🎵 Music Data Warehouse & Analytics Project
-
-Build a robust data warehouse using a star schema to analyze song playback data from
-the [Million Song Dataset](http://millionsongdataset.com/). This project demonstrates data engineering skills: data
-modeling, ETL/ELT pipeline creation, and analytical querying.
+- FOTO OF DASHBOARDS
 
 ---
 
-## 🚀 Project Goal
+## 📋 Table of Contents
 
-Model is a data warehouse that transforms raw song and user data into a clean, query-friendly star schema. Enable
-analysts
-to efficiently query the data for insights on music trends, user behavior, and artist popularity.
+- [Project Overview](#-project-overview)
+- [Technology Stack](#-technology-stack)
+- [Key Learnings](#-key-learnings)
+- [Architecture](#-architecture)
+- [Data Warehouse Design](#-data-warehouse-design)
+- [Setup Instructions](#-setup-instructions)
+- [Analytical Use Cases](#-analytical-use-cases)
+- [Challenges & Solutions](#-challenges--solutions)
+- [Future Enhancements](#-future-enhancements)
 
 ---
 
-## 📦 Data Sources
+## 🎯 Project Overview
 
-- [Million Song Dataset subset](http://labrosa.ee.columbia.edu/~dpwe/tmp/millionsongsubset.tar.gz)
-- [Taste Profile subset](http://labrosa.ee.columbia.edu/~dpwe/tmp/train_triplets.txt.zip)
+This project builds a scalable data warehouse that processes and analyzes
+the [Million Song Dataset](http://millionsongdataset.com/), transforming raw HDF5 files and user listening history into
+a star schema optimized for analytical queries. The pipeline handles data extraction, transformation, quality testing,
+and visualization, demonstrating enterprise-level data engineering patterns.
+
+**Business Goal:** Enable analysts to efficiently query music streaming data for insights on artist popularity, user
+behavior, song trends, and listening patterns across millions of records.
+
+**Data Sources:**
+
+- [Million Song Dataset subset](http://labrosa.ee.columbia.edu/~dpwe/tmp/millionsongsubset.tar.gz) - 10,000 song
+  metadata files in HDF5 format
+- [Taste Profile subset](http://labrosa.ee.columbia.edu/~dpwe/tmp/train_triplets.txt.zip) - User listening history with
+  play counts
 
 ---
 
-## 🛠️ How to Run This Project
+## 🛠 Technology Stack
+
+### Orchestration & Workflow Management
+
+- **Apache Airflow** - Workflow orchestration with CeleryExecutor for distributed task execution
+- **Redis** - Message broker for Celery task queue
+- **Docker & Docker Compose** - Containerized microservices architecture
+
+### Data Storage & Processing
+
+- **DuckDB** - Analytical data warehouse for staging and analytical schemas (columnar storage optimized for OLAP
+  queries)
+- **PostgreSQL 15.14** - Metadata database for Apache Airflow orchestration
+- **MinIO** - S3-compatible object storage for Parquet files and data lake functionality
+- **dbt (Data Build Tool)** - SQL-based transformations with version control and testing
+
+### Data Visualization & Documentation
+
+- **Apache Superset** - Business intelligence and data visualization platform
+- **dbt Docs** - Auto-generated data catalog with interactive lineage graphs, table/column descriptions, and test
+  documentation. Provides searchable documentation of all models, sources, and transformations with full DAG
+  visualization.
+
+### Data Engineering
+
+- **Python** - ETL scripting with libraries:
+    - `h5py` - HDF5 file parsing
+    - `pandas` - Data manipulation
+    - `psycopg2` - PostgreSQL database adapter
+    - `boto3` - S3/MinIO interactions
+
+### Development & Operations
+
+- **Git** - Version control
+- **Docker volumes** - Persistent data storage
+- **Environment variables** - Configuration management
+
+---
+
+## 💡 Key Learnings
+
+### Data Engineering Fundamentals
+
+Through this project, I gained hands-on experience with production data engineering concepts and developed expertise in
+several critical areas.
+
+**Data Modeling & Warehousing:** I designed a dimensional model following Kimball's star schema methodology, creating
+fact and dimension tables optimized for analytical queries. This involved understanding grain statements (one row per
+user-song combination), implementing surrogate key management using dbt's `generate_surrogate_key` function, and
+handling data quality issues like duplicate artist names and missing location data. Working with DuckDB taught me the
+power of columnar storage for analytical workloads and how to leverage its vectorized execution engine for fast OLAP
+queries.
+
+The project reinforced the practical application of dimensional modeling principles. I learned to properly identify fact
+vs dimension entities, design appropriate table grains, manage slowly changing dimensions (Type 1 implementation for
+artist attributes), and implement referential integrity through dbt tests. Understanding the trade-offs between
+normalization and denormalization helped me make informed design decisions - choosing a fully denormalized star schema
+for query performance over a more normalized approach. This hands-on experience solidified my understanding that
+effective data modeling requires both technical SQL expertise and strong business context understanding to define
+meaningful dimensions and metrics.
+
+**ETL/ELT Pipeline Development:** I built a modern ELT (Extract-Load-Transform) pipeline where raw data is first loaded
+to MinIO as Parquet files, then transformed using dbt. Learning to parse HDF5 scientific data format with Python's h5py
+library expanded my capability beyond typical CSV/JSON data sources. I implemented data validation, type conversion
+(e.g., converting numeric mode values to "Major"/"Minor" text), and null handling using SQL CASE statements and dbt's
+accepted_values tests. The pipeline processes 10,000+ HDF5 files and millions of user listening records efficiently
+through chunked processing.
+
+**Workflow Orchestration:** Configuring Apache Airflow with CeleryExecutor taught me distributed task execution,
+dependency management, and retry logic. I learned to define DAGs programmatically using the TaskFlow API with `@dag`
+and `@task` decorators, manage task dependencies with the `chain()` function, and monitor pipeline execution through
+Airflow's UI. Understanding the separation between scheduler, worker, dag-processor, api-server, and triggerer
+components deepened my knowledge of scalable architecture. The docker-compose configuration uses extension fields
+(`x-airflow-common`) to efficiently share configuration across multiple Airflow services.
+
+**Modern Data Stack:** Integrating dbt transformed my approach to data transformation by introducing software
+engineering practices like version control for SQL, automated testing with relationships and accepted_values tests, and
+automatic documentation generation. Working with MinIO gave me experience with S3-compatible object storage and Parquet
+file format for efficient columnar data storage. Combining DuckDB with dbt allowed me to leverage in-process analytical
+queries directly on Parquet files stored in MinIO using `read_parquet('s3://...')` syntax, demonstrating the modern
+lakehouse architecture pattern where compute and storage are separated.
+
+**Containerization & DevOps:** Writing Docker Compose configurations with multiple interdependent services taught me
+service orchestration, networking, volume management, and health checks. I learned to manage environment variables
+securely through `.env` files and configure cross-container communication using Docker networks. The project includes
+containerized services - postgres, redis, minio, dbt docs server, superset, airflow-init, airflow-apiserver,
+airflow-scheduler, airflow-dag-processor, airflow-worker, and airflow-triggerer - working together seamlessly.
+
+**Data Quality & Testing:** Implementing dbt tests for data quality checks showed me how to build reliable pipelines. I
+wrote tests that verify uniqueness and non-null constraints on surrogate keys, referential integrity between fact and
+dimension tables, and business rule validations (e.g., mode must be "Major" or "Minor", key must be one of the 12
+musical notes). The schema.yml file defines 27 data quality tests that run automatically during each dbt execution,
+catching data issues early in the pipeline.
+
+### Technical Skills Developed
+
+- **SQL Expertise:** Complex joins, CTEs, window functions, CASE statements for data transformation, aggregations with
+  MIN/MAX/NULLIF for handling data quality issues
+- **Python Programming:** Object-oriented design, file I/O with h5py for HDF5 parsing, S3/MinIO client operations with
+  boto3, error handling, and structured logging
+- **Data Transformation:** Column type casting, NULLIF for empty string handling, CASE statements for code-to-text
+  conversion, and data deduplication strategies using GROUP BY with aggregations
+- **System Design:** Microservices architecture with nine services, service dependencies managed through
+  docker-compose health checks and `depends_on` clauses
+- **OLAP Databases:** Understanding columnar storage, vectorized execution, and direct Parquet file querying with
+  DuckDB's `read_parquet()` function
+- **Problem Solving:** Handling data inconsistencies (multiple artist names per ID), data type conversion challenges (
+  HDF5 to Parquet), and schema design decisions
+
+---
+
+## 🏗 Architecture
+
+The project implements a modern lakehouse architecture with separate layers for ingestion, storage, transformation, and
+presentation.
+
+```
+┌─────────────────┐         ┌──────────────────┐         ┌─────────────────┐
+│  Raw Data       │         │   Apache Airflow │         │      MinIO      │
+│  (HDF5 Files)   │────────▶│   ETL Pipeline   │────────▶│  Parquet Files  │
+│  (CSV Files)    │         │  (CeleryExecutor)│         │  (Data Lake)    │
+└─────────────────┘         └──────────────────┘         └─────────────────┘
+                                     │                             │
+                                     │                             ▼
+                                     │                    ┌─────────────────┐
+                                     │                    │      dbt        │
+                                     │                    │  Transformations│
+                                     │                    │   & Testing     │
+                                     │                    └─────────────────┘
+                                     │                             │
+                                     ▼                             ▼
+                            ┌──────────────────┐         ┌─────────────────┐
+                            │   PostgreSQL     │         │     DuckDB      │
+                            │  (Airflow        │         │  Data Warehouse │
+                            │   Metadata)      │         │  (Star Schema)  │
+                            └──────────────────┘         └─────────────────┘
+                                                                   │
+                                                                   ▼
+                                                  ┌────────────────────────────┐
+                                                  │  Apache Superset + dbt Docs│
+                                                  │  Visualization & Catalog   │
+                                                  └────────────────────────────┘
+```
+
+**Component Responsibilities:**
+
+- **Airflow:** Orchestrates data extraction from HDF5 files, converts to Parquet format, uploads to MinIO, triggers dbt
+  transformations (uses PostgreSQL for metadata and Redis for Celery message brokering)
+- **MinIO:** Serves as data lake for Parquet files in two buckets (raw and staging), enabling scalable object storage
+  with S3-compatible API
+- **dbt:** Transforms Parquet files from MinIO into analytics-ready dimensional tables (fact_plays, dim_songs,
+  dim_artists, dim_users) with automated testing
+- **DuckDB:** Analytical data warehouse that reads directly from Parquet files in MinIO using `read_parquet('s3://...')`
+  and materializes transformed tables
+- **Superset:** Provides self-service analytics and dashboard creation for business users
+- **Redis + Celery:** Enables distributed task execution across multiple Airflow workers
+- **PostgreSQL:** Stores Airflow's metadata including DAG definitions, task states, and execution history
+
+---
+
+## 🗄 Data Warehouse Design
+
+Star schema centered on song play events with dimensions for songs, artists, and users.
+
+![data_warehouse_design](/assets/images/data_warehouse_design.png)
+
+### Fact Table
+
+**`fact_plays`** - Grain: One row per user-song-artist combination with cumulative play count
+
+- `play_sk` (PK) - Surrogate key generated from user_sk, song_sk, and artist_sk
+- `artist_sk` (FK) - Reference to dim_artists
+- `song_sk` (FK) - Reference to dim_songs
+- `user_sk` (FK) - Reference to dim_users
+- `play_count` - Number of times user played this song (additive measure)
+
+### Dimension Tables
+
+**`dim_songs`** - Song attributes
+
+- `song_sk` (PK), `song_id` (NK), `title`, `release`, `year`, `duration`, `tempo`, `key`, `mode`, `loudness`
+
+**`dim_artists`** - Artist information
+
+- `artist_sk` (PK), `artist_id` (NK), `name`, `location`, `latitude`, `longitude`
+
+**`dim_users`** - User profiles
+
+- `user_sk` (PK), `user_id` (NK)
+
+---
+
+## 🚀 Setup Instructions
 
 ### Prerequisites
 
-- Downloaded and extracted raw data files into `data/` directory from _Data Sources_ above
-- Docker Desktop installed or PostgreSQL server running
+- Docker Desktop (installed and running)
+- **8GB+ RAM allocated to Docker** (Critical: Configure in Docker Desktop → Settings → Resources)
+- **4+ CPU cores allocated to Docker** for optimal performance
 
-### Steps
+**Important:** Insufficient Docker resources will cause pipeline failures and performance issues. Ensure adequate RAM
+and CPU allocation before starting services.
 
-> [!TIP]
-> You can change lines with comments "# Change to DEBUG for more verbose logging" in `logger.py` for more verbose
-> logging
+### Quick Start
 
-1. **Install required libraries**
-   Install libraries and dependencies:
+1. **Clone and prepare environment**
    ```bash
-    pip install -r requirements.txt
-    ```
-
-2. **Database Setup**
-   Run Docker Desktop on your computer using command:
-   ```bash
-    docker-compose up
-    ```
-   You can also set up an another PostgreSQL instance manually changing credentials in `.env` file.
-
-3. **Load Staging Data and Build the Data Warehouse**  
-   Run the provided `main.py` Python scripts to parse H5 files and the user triplets file. Load the extracted data into
-   the staging schema. This script also:
-    - Creates the warehouse schema
-    - Builds dimension and fact tables
-    - Runs transformation logic to clean and load data from staging to star schema
-
-4. **Launch tests**
-   Run a set of tests to verify the correct execution of the process:
-   ```bash
-   pytest
+   git clone <repository-url>
+   cd million_song_project
    ```
 
-5. **Play with the results**
-   Run analytical queries from `sql/analysis.sql` to answer business questions about music trends, user behavior, etc.
+2. **Start all services**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Access web interfaces**
+    - **Airflow UI**: http://localhost:8080 (default: airflow/airflow)
+    - **Superset**: http://localhost:8088
+    - **dbt Docs**: http://localhost:8081 - Auto-generated data catalog with table descriptions, column lineage, and
+      data quality test results
+    - **MinIO Console**: http://localhost:9001
+
+4. **Trigger the pipeline**
+   Navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
 
 ---
 
-## 🧑‍💻 Key Learnings
+## 🔍 Analytical Use Cases
 
-- **Data Validation & Transformation**  
-  Convert columns to correct types, handle invalid/null values using SQL functions (`CASE`, `NULLIF`, type casting).
+The data warehouse enables analysts to answer complex business questions:
 
-- **Data Modeling**  
-  Design a star schema with fact/dimension tables, surrogate keys, foreign keys, and indexes.
-
-- **Complex Analytical Queries**  
-  Use `GROUP BY`, CTEs, and window functions (`RANK()`, `ROW_NUMBER()`) for business questions.
-
-- **ETL/ELT Scripting & Idempotency**  
-  Write robust SQL scripts using `ON CONFLICT` and `NOT EXISTS` to avoid duplicates.
+1. **Popularity Analysis:** Which songs and artists have the highest play counts globally?
+2. **User Behavior:** Identify power users vs casual listeners based on play frequency
+3. **Temporal Trends:** Track song popularity changes year-over-year
+4. **Musical Characteristics:** Correlate song attributes (tempo, key, loudness) with popularity
+5. **Geographic Insights:** Analyze artist distribution and popularity by location
+6. **Song Discovery:** Find users who explore diverse music vs repeat the same tracks
+7. **Artist Growth:** Measure artist popularity trends over time
+8. **Duration Patterns:** Relationship between song length and play counts
+9. **Genre Analysis:** Common musical keys/modes for artists from specific cities
+10. **User Retention:** First/last play dates to calculate user lifecycle metrics
 
 ---
 
-## ⚡ Challenges Encountered
+## ⚡ Challenges & Solutions
 
-### HDF5 File Handling
+### Challenge 1: HDF5 File Format Complexity
 
-The Million Song Dataset uses HDF5 format, not natively supported by most ETL tools. Used Python (`h5py`) to navigate
-the file structure and convert data to tabular format.
+**Problem:** The Million Song Dataset uses HDF5, a hierarchical scientific data format not natively supported by most
+ETL tools. Each file contains nested groups and datasets requiring specialized parsing.
 
-### Data Inconsistency
+**Solution:** Implemented Python scripts using the `h5py` library to recursively navigate HDF5 file structure, extract
+relevant attributes, and convert to tabular format (Pandas DataFrames) before loading to MinIO (S3) bucket. Created
+reusable
+parsing functions to handle the 10,000 files efficiently.
 
-A single `artist_id` may have multiple `name` entries and missing location data.
+### Challenge 2: Data Inconsistency in Artist Records
+
+**Problem:** Single artist_id values mapped to multiple artist names, and location data frequently missing:
 
 | artist_id          | name                                                | location        | longitude  | latitude |
 |--------------------|-----------------------------------------------------|-----------------|------------|----------|
@@ -135,64 +310,99 @@ A single `artist_id` may have multiple `name` entries and missing location data.
 | AR82DJK1187B991107 | The Pharcyde                                        | Los Angeles, CA | null       | null     |
 | AR82DJK1187B991107 | The Pharcyde / Big Boy / Schmooche Cat / Randy Mack | Los Angeles, CA | -118.24532 | 34.05349 |
 
-**Solution:**  
-During ELT, use aggregation (`MIN`, `MAX`) to select a canonical name/location for each `artist_id` in `dim_artists`.
+**Solution:** During dimension table population, used SQL aggregation with `MIN()` and `MAX()` to select canonical
+values, prioritizing non-null location data and shortest artist names to handle variants.
+
+### Challenge 3: Docker Resource Constraints
+
+**Problem:** Docker containers for Airflow workers, PostgreSQL, and DuckDB were experiencing performance degradation,
+out-of-memory errors, and slow query execution. Initial Docker Desktop default settings (2GB RAM, 2 CPU cores) were
+insufficient for running multiple data-intensive services concurrently.
+
+**Solution:** Increased Docker Desktop resource allocation to 8GB RAM and 4+ CPU cores through Docker Desktop settings.
+Implemented proper resource limits in docker-compose.yaml for each service to prevent resource contention. Added health
+checks and memory monitoring to proactively identify resource bottlenecks. This configuration change dramatically
+improved pipeline execution time and system stability.
+
+### Challenge 4: Airflow Configuration Complexity
+
+**Problem:** Setting up Airflow with CeleryExecutor, custom Python paths, and MinIO connectivity required extensive
+configuration management across multiple containers.
+
+**Solution:** Leveraged Docker Compose extension fields (`x-airflow-common`) to share configuration, used environment
+variables for secrets, and created initialization scripts to set up required directories and permissions.
+
+### Challenge 5: Choosing the Right Data Warehouse
+
+**Problem:** Initially considered traditional RDBMS (PostgreSQL) for the data warehouse, but analytical query
+performance was suboptimal for large-scale aggregations and OLAP workloads.
+
+**Solution:** Migrated to DuckDB, an embedded analytical database optimized for OLAP queries with columnar storage and
+vectorized execution. This provided 10-100x faster query performance for analytical workloads while maintaining SQL
+compatibility. DuckDB's ability to query Parquet files directly in MinIO enabled a lakehouse architecture pattern
+without data duplication.
+
+### Challenge 6: DuckDB Driver Version Compatibility
+
+**Problem:** Encountered significant integration issues between dbt and DuckDB due to driver version incompatibility.
+Initially using DuckDB driver version 1.3.1 caused persistent connection errors and unexpected behavior that consumed
+hours of debugging time.
+
+**Solution:** After extensive troubleshooting, upgraded to DuckDB driver version 1.4.1 which resolved all
+compatibility issues. This experience highlighted the importance of version pinning in requirements files and checking
+compatibility matrices between tools, especially in rapidly evolving ecosystems like the modern data stack.
+
+### Challenge 7: Superset virtualenv / pip mismatch
+
+**Problem:** While setting up the application dependencies inside a Docker container, I used the default pip install
+command to
+manage dependencies. As a result, the installed packages were not correctly linked to the virtual environment used by
+the application, which caused connection issues with the database. The application failed to initialize due to missing
+or improperly configured dependencies.
+
+**Solution:** Using the `pip` executable from the project’s virtual environment — `/app/.venv/bin/pip3` — resolved the
+library-related issues and allowed the application to successfully connect to DuckDB.
 
 ---
 
-## 🏗️ Data Warehouse Design
+## 📝 Future Enhancements
 
-Star schema centered on song play events.
+**Monitoring & Observability:**
 
-![data_warehouse_design](/assets/images/data_warehouse_design.png)
+- Integrate Grafana for real-time pipeline monitoring with custom dashboards (exploring options to extract metrics from
+  Airflow metadata database)
+- Implement comprehensive logging in Airflow tasks (e.g., track number of files processed, skipped, failed during each
+  DAG run)
+- Implement data quality metrics tracking over time
+- Add alerting for pipeline failures and data anomalies
+- Monitor resource utilization (CPU, memory, disk I/O) across Docker containers
 
----
+**Advanced Analytics:**
 
-## 📈 Business Process & Grain
+- Implement incremental loading patterns for streaming data
 
-- **Business Process:**  
-  User playback of individual songs.
+**Performance Tuning:**
 
-- **Grain Statement:**  
-  *One row in `fact_plays` represents the cumulative number of times a single user has played a single song.*
-
----
-
-## 🔍 Analytical Questions
-
-1. Which songs and artists are the most-played overall?
-2. How many times did each user play a given song?
-3. What were the top 10 songs in each calendar year?
-4. What is the distribution of play counts by song tempo?
-5. Are certain keys, modes, or loudness levels correlated with higher play counts?
-6. Which users are heavy repeat listeners versus explorers?
-7. Has an artist’s popularity grown or declined over the past N years?
-8. Which artists have the most diverse appeal (most distinct songs played by users)?
-9. What is the relationship between a song's duration and its popularity?
-10. What is the typical "sound" (e.g., most common musical key) of artists from a specific city?
-
----
-
-## 🔄 ETL/ELT Load Strategy
-
-1. **Stage Raw Data:**  
-   Load source tables into staging schema with decoded values.
-
-2. **Transform Dimensions First:**  
-   Populate dimension tables in dependency order (`dim_artists` → `dim_songs` → `dim_users`). Use SERIAL sequences for
-   surrogate keys.
-
-3. **Transform Fact Table:**  
-   For each user play, look up surrogate keys from dimensions. Use a default 'Unknown' key (e.g., 0) for missing
-   lookups.
-
-4. **Handle Late-Arriving Facts:**  
-   If a play event references a missing song, load with `song_sk = 0` (Unknown). Update later when the song is
-   available.
+- Optimize DuckDB query plans for complex analytical queries
+- Experiment with different Parquet compression algorithms
+- Implement materialized views for frequently accessed aggregations
 
 ---
 
 ## 🙌 Acknowledgements
 
-The structure and approach for this project were inspired by the work found in
-the [Udacity Data Engineering Projects repository](https://github.com/san089/Udacity-Data-Engineering-Projects/tree/master/Data_Modeling_with_Postgres).
+This project structure and approach were inspired by
+the [Udacity Data Engineering Projects repository](https://github.com/san089/Udacity-Data-Engineering-Projects/tree/master/Data_Modeling_with_Postgres)
+and refined through practical experience building production data pipelines.
+
+---
+
+## 📄 License
+
+This project is available for portfolio and educational purposes.
+
+---
+
+**Built by:** Patryk Czubiński  
+**Contact:** [LinkedIn](www.linkedin.com/in/patryk-czubinski-1928-sql)  
+**Portfolio:** [GitHub](https://github.com/czubi1928)

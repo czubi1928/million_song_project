@@ -4,7 +4,497 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Added DBT docs generating and serving" />
+    <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Chenged README.md and slight fixes in DBT">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/images/data_warehouse_design.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/images/data_warehouse_design.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/1382cadfeb81ccdaa67d.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/150.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/150.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/190.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/190.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/2.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/202.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/202.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/206.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/206.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/211.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/211.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/220.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/220.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/327.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/327.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/341.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/341.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/353.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/353.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/43.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/43.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/43.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/535.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/535.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/549.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/549.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/582.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/582.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/64.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/64.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/644.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/644.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/660.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/660.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/697.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/697.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/70.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/70.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/722.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/722.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/74.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/74.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/766.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/766.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/812.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/812.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/876.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/876.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/944c737f589d02ecf603.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/980.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/980.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/components/states/EmptyState/img/grot-404-dark.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/components/states/EmptyState/img/grot-404-light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/e79edcfbe2068fae2364.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/img/errors-metric-flow.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/img/errors-root-cause.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/img/histogram-breakdown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-exploretraces-app/utils/trace-merge/test-responses/service-struct.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/087755a1246f96c42579.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/0b7992cbbccaaaabfb4e.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/1759fd27b2c9f73dea05.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/2168a10beed690100fcb.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/26a78975976a604ba774.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/2946a9608ee7f2b5f618.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/328.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/328.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/3982c6482f693636d827.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/3cf91cbcfc3c94965931.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/3d7fda5219d0a128c3a7.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/3d96a93cfcb32df74eef.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/45984fdddc778c4b7076.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/470.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/470.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/470.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/546.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/546.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/5ff755573093d28cbf2b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/6327ceb22fede245e36b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/649058283f564041551d.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/677.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/677.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/7.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/7.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/727.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/727.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/7c69e09a44ae38215563.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/82.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/82.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/826.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/826.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/854.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/854.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/85b746ba2cec564b9a89.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/864.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/864.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/8a289c3c1e2e6710580c.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/8de041fb65ff0bb36133.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/906.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/906.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/906.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/919.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/919.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/944.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/944.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/a02d697b42ff5ef7323b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/b6946652df0df52a6ebf.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/bd5bafea986ef624f050.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/da86b141436a1efb9287.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/f0b5af7b8afc5505b70a.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/f4a80ec106902b21468c.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/f6f180a5b21afe1799fd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/fca8b87950e835f73012.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/drilldown-features.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/explore-logs-features.jpeg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/fields.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/grot_err.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/grot_err_light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/grot_loki.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/copy--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/copy.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/eye--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/eye.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/search-minus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/search-minus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/search-plus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/search-plus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/share-alt--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/dark/share-alt.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/eye--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/copy--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/copy.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/eye--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/eye.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/search-minus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/search-minus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/search-plus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/search-plus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/share-alt--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/light/share-alt.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/search-minus--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/icons/search-plus--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/patterns.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/service_logs.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/img/table.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-lokiexplore-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/140.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/140.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/351.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/351.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/5e493d758066ba82f810.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/619.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/619.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/741.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/741.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/741.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/78.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/78.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/792.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/792.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/836.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/836.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/944.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/944.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/ac01ecbc64128d2f3e68.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/img/breakdown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/img/metrics-drilldown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-metricsdrilldown-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/133.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/133.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/516.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/516.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/516.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/944c737f589d02ecf603.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/e6c722427cfa8715e19d.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/e79edcfbe2068fae2364.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/58f0b0e1cfa063e4b662.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/61b4cf746a6f58780f27.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/8cdf4d2e2df8326311ab.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/9c9cdd5175734d579007.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/bafee50693eb02088442.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/decrease-latency.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/diff-view-how-to.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/hero-image.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/reduce-costs.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/img/resolve-incidents.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/pages/ProfilesExplorerView/components/SceneByVariableRepeaterGrid/components/SceneEmptyState/ui/img/grot-404-dark.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/pages/ProfilesExplorerView/components/SceneByVariableRepeaterGrid/components/SceneEmptyState/ui/img/grot-404-light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/grafana-pyroscope-app/shared/infrastructure/profile-metrics/profile-metrics.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/dashboards/redis-streaming-v8.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/dashboards/redis.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/go_plugin_build_manifest" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/datasource.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/grafana-marketplace.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/query.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/redis-dashboard.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/redis-streaming.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/img/variables.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/module.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_darwin_amd64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_darwin_arm64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_linux_amd64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_linux_arm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_linux_arm64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/data/plugins/redis-datasource/redis-datasource_windows_amd64.exe" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/1382cadfeb81ccdaa67d.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/150.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/150.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/190.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/190.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/2.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/202.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/202.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/206.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/206.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/211.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/211.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/220.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/220.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/327.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/327.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/341.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/341.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/353.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/353.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/43.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/43.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/43.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/535.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/535.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/549.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/549.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/582.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/582.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/64.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/64.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/644.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/644.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/660.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/660.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/697.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/697.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/70.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/70.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/722.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/722.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/74.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/74.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/766.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/766.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/812.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/812.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/876.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/876.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/944c737f589d02ecf603.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/980.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/980.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/components/states/EmptyState/img/grot-404-dark.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/components/states/EmptyState/img/grot-404-light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/e79edcfbe2068fae2364.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/img/errors-metric-flow.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/img/errors-root-cause.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/img/histogram-breakdown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-exploretraces-app/utils/trace-merge/test-responses/service-struct.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/087755a1246f96c42579.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/0b7992cbbccaaaabfb4e.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/1759fd27b2c9f73dea05.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/2168a10beed690100fcb.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/26a78975976a604ba774.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/2946a9608ee7f2b5f618.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/328.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/3982c6482f693636d827.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/3cf91cbcfc3c94965931.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/3d7fda5219d0a128c3a7.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/3d96a93cfcb32df74eef.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/45984fdddc778c4b7076.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/470.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/470.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/470.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/546.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/546.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/5ff755573093d28cbf2b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/6327ceb22fede245e36b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/649058283f564041551d.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/677.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/727.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/7c69e09a44ae38215563.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/82.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/826.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/826.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/854.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/854.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/85b746ba2cec564b9a89.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/864.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/864.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/8a289c3c1e2e6710580c.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/8de041fb65ff0bb36133.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/919.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/944.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/944.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/a02d697b42ff5ef7323b.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/b6946652df0df52a6ebf.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/bd5bafea986ef624f050.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/da86b141436a1efb9287.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/f0b5af7b8afc5505b70a.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/f4a80ec106902b21468c.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/f6f180a5b21afe1799fd.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/fca8b87950e835f73012.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/drilldown-features.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/explore-logs-features.jpeg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/fields.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/grot_err.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/grot_err_light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/grot_loki.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/copy--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/copy.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/eye--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/eye.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/search-minus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/search-minus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/search-plus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/search-plus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/share-alt--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/dark/share-alt.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/eye--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/copy--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/copy.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/eye--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/eye.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/search-minus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/search-minus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/search-plus--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/search-plus.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/share-alt--hover.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/light/share-alt.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/search-minus--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/icons/search-plus--active.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/patterns.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/service_logs.jpg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/img/table.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-lokiexplore-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/5e493d758066ba82f810.wasm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/605.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/767.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/792.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/792.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/944.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/944.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/ac01ecbc64128d2f3e68.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/img/breakdown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/img/metrics-drilldown.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-metricsdrilldown-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/133.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/944c737f589d02ecf603.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/e6c722427cfa8715e19d.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/e79edcfbe2068fae2364.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/58f0b0e1cfa063e4b662.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/61b4cf746a6f58780f27.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/8cdf4d2e2df8326311ab.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/9c9cdd5175734d579007.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/bafee50693eb02088442.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/decrease-latency.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/diff-view-how-to.gif" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/hero-image.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/reduce-costs.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/img/resolve-incidents.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/pages/ProfilesExplorerView/components/SceneByVariableRepeaterGrid/components/SceneEmptyState/ui/img/grot-404-dark.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/pages/ProfilesExplorerView/components/SceneByVariableRepeaterGrid/components/SceneEmptyState/ui/img/grot-404-light.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/grafana-pyroscope-app/shared/infrastructure/profile-metrics/profile-metrics.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/CHANGELOG.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/LICENSE" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/MANIFEST.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/dashboards/redis-streaming-v8.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/dashboards/redis.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/go_plugin_build_manifest" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/datasource.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/grafana-marketplace.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/logo.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/query.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/redis-dashboard.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/redis-streaming.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/img/variables.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/module.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/module.js.LICENSE.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/module.js.map" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/plugin.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_darwin_amd64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_darwin_arm64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_linux_amd64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_linux_arm" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_linux_arm64" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/grafana/plugins/redis-datasource/redis-datasource_windows_amd64.exe" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/superset_home/superset.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/fact_plays.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" beforeDir="false" afterPath="$PROJECT_DIR$/dbt/models/warehouse/schema.yml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -55,17 +545,17 @@
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe&quot;,
     &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/dbt/models&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.sourceCode.Python&quot;
   }
 }</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp\user_dataset" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\dags\million_song\utils" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow\dags\million_song" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\olx" />
@@ -202,7 +692,15 @@
       <option name="project" value="LOCAL" />
       <updated>1760517122954</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="Reformated code">
+      <option name="closed" value="true" />
+      <created>1760517366627</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1760517366627</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -227,7 +725,8 @@
     <MESSAGE value="Fixed transforming files into parquet steps" />
     <MESSAGE value="Configured Superset dashboard adn charts" />
     <MESSAGE value="Added DBT docs generating and serving" />
-    <option name="LAST_COMMIT_MESSAGE" value="Added DBT docs generating and serving" />
+    <MESSAGE value="Reformated code" />
+    <option name="LAST_COMMIT_MESSAGE" value="Reformated code" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

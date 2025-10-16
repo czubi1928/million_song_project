@@ -9,19 +9,26 @@ models:
         tests:
           - unique
           - not_null
+        data_type: string
       - name: artist_id
         description: Unique identifier for the artist from the source system.
         tests:
           - unique
           - not_null
+        data_type: string
       - name: name
         description: Name of the artist.
+        data_type: string
       - name: location
         description: Location of the artist.
+        data_type: string
       - name: longitude
         description: Longitude of the artist's location.
+        data_type: float
       - name: latitude
         description: Latitude of the artist's location.
+        data_type: float
+
   - name: dim_songs
     description: A dimension table for songs.
     columns:
@@ -30,35 +37,46 @@ models:
         tests:
           - unique
           - not_null
+        data_type: string
       - name: song_id
         description: Unique identifier for the song from the source system.
         tests:
           - unique
           - not_null
+        data_type: string
       - name: title
         description: Title of the song.
         tests:
           - not_null
+        data_type: string
       - name: release
         description: Release name of the song.
+        data_type: string
       - name: year
         description: Release year of the song.
+        data_type: integer
       - name: duration
-        description: Duration of the song in seconds (as an INTERVAL).
+        description: Duration of the song in seconds.
+        data_type: float
       - name: tempo
         description: Tempo of the song.
+        data_type: float
       - name: mode
         description: Text representation of the song's mode (Major/Minor).
         tests:
           - accepted_values:
               values: [ 'Minor', 'Major' ]
+        data_type: string
       - name: key
         description: Text representation of the song's key.
         tests:
           - accepted_values:
               values: [ 'C','C#','D','D#','E','F','F#','G','G#','A','A#','B' ]
+        data_type: string
       - name: loudness
         description: Loudness of the song in dB.
+        data_type: float
+
   - name: dim_users
     description: A dimension table for users.
     columns:
@@ -67,19 +85,42 @@ models:
         tests:
           - unique
           - not_null
+        data_type: string
       - name: user_id
         description: Unique identifier for the user from the source system.
         tests:
           - unique
           - not_null
+        data_type: string
+
   - name: fact_plays
     description: A fact table recording song plays by users.
+    constraints:
+      - type: foreign_key
+        name: fk_fact_plays_artist_sk
+        columns:
+          - artist_sk
+        ref: ref('dim_artists')
+        field: artist_sk
+      - type: foreign_key
+        name: fk_fact_plays_song_sk
+        columns:
+          - song_sk
+        ref: ref('dim_songs')
+        field: song_sk
+      - type: foreign_key
+        name: fk_fact_plays_user_sk
+        columns:
+          - user_sk
+        ref: ref('dim_users')
+        field: user_sk
     columns:
-      - name: play_pk
-        description: Primary key for the play event.
+      - name: play_sk
+        description: Surrogate key for the play event.
         tests:
           - unique
           - not_null
+        data_type: string
       - name: artist_sk
         description: Foreign key to dim_artists.
         tests:
@@ -87,6 +128,7 @@ models:
           - relationships:
               to: ref('dim_artists')
               field: artist_sk
+        data_type: string
       - name: song_sk
         description: Foreign key to dim_songs.
         tests:
@@ -94,6 +136,7 @@ models:
           - relationships:
               to: ref('dim_songs')
               field: song_sk
+        data_type: string
       - name: user_sk
         description: Foreign key to dim_users.
         tests:
@@ -101,7 +144,9 @@ models:
           - relationships:
               to: ref('dim_users')
               field: user_sk
+        data_type: string
       - name: play_count
         description: Number of times the song was played.
         tests:
           - not_null
+        data_type: integer
