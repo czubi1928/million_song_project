@@ -20,8 +20,10 @@ queries. Built as a comprehensive portfolio piece showcasing real-world data pla
 - [Architecture](#-architecture)
 - [Data Warehouse Design](#-data-warehouse-design)
 - [Setup Instructions](#-setup-instructions)
+- [Troubleshooting](#-troubleshooting)
 - [Analytical Use Cases](#-analytical-use-cases)
 - [Challenges & Solutions](#-challenges--solutions)
+- [Key Learnings for Future Projects](#-key-learnings-for-future-projects)
 - [Future Enhancements](#-future-enhancements)
 
 ---
@@ -249,7 +251,7 @@ Star schema centered on song play events with dimensions for songs, artists, and
 
 2. **Start all services**
    ```bash
-   docker-compose up -d
+   docker-compose up -d --build
    ```
 
 3. **Access web interfaces** (all credentials are set in the `.env` file)
@@ -261,6 +263,57 @@ Star schema centered on song play events with dimensions for songs, artists, and
 
 4. **Trigger the pipeline**
    Trigger should activate automatically. If not, navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
+
+---
+
+## 🔧 Troubleshooting
+
+### Issue 1: DuckDB Database Permission Denied
+
+**Error Message:**
+
+```
+IO Error: Cannot open file "/opt/airflow/data/million_song.db": Permission denied
+```
+
+**Root Cause:** DuckDB database file permissions are determined by the user/process that creates the file. When running
+in Docker containers with different user IDs, permission conflicts can occur between Airflow workers and dbt processes
+trying to access the same database file.
+
+**Solution:**
+
+```bash
+# Change permissions to allow read/write access
+chmod 777 {optional_path}/million_song.db
+```
+
+**Alternative Solution (Recommended for Production):**
+Ensure consistent user/group ownership across all containers that access the DuckDB file by setting appropriate
+`AIRFLOW_UID` and `AIRFLOW_GID` in your `.env` file and mounting volumes with correct permissions.
+
+### Issue 2: HTTP Connection Errors During dbt Table Creation
+
+**Error Message:**
+
+```
+IO Error: Could not establish connection error for HTTP GET to [MinIO S3 endpoint]
+```
+
+**Root Cause:** This error typically occurs when:
+
+- Network connectivity issues between dbt container and MinIO
+- Temporary S3 endpoint unavailability during concurrent operations
+
+**Solution:**
+Manually trigger downstream dbt tasks from the Airflow UI:
+
+1. Navigate to **Airflow UI** (http://localhost:8080)
+2. Open the `million_song_dag` DAG
+3. Click on **Graph** view to see all tasks
+4. Locate the failed task(s) - typically dimension table creation tasks (`run_dbt_dim_artists`, `run_dbt_dim_songs`,
+   `run_dbt_dim_users` etc.)
+5. Click on the failed task(s) and select **Clear** → **Clear task instance**
+6. The task will automatically retry and downstream tasks (fact table creation, tests) will execute
 
 ---
 
@@ -355,6 +408,85 @@ or improperly configured dependencies.
 
 **Solution:** Using the `pip` executable from the project’s virtual environment — `/app/.venv/bin/pip3` — resolved the
 library-related issues and allowed the application to successfully connect to DuckDB.
+
+---
+
+## 🎓 Key Learnings for Future Projects
+
+Building this project from the ground up provided invaluable lessons that will shape my approach to future data
+engineering work. Here are the most important insights I gained:
+
+### 1. Better Planning of Every Step
+
+**What I Learned:** Jumping straight into implementation without detailed architectural planning led to significant
+rework and debugging time. I initially started building the pipeline without fully mapping out the data flow,
+technology dependencies, and integration points between services. This resulted in discovering compatibility issues
+mid-development (like the DuckDB driver version incompatibility) and having to redesign components that didn't
+communicate properly.
+
+**For Future Projects:** Before writing a single line of code, I will:
+
+- **Create a detailed technical design document** outlining the entire data flow from source to destination, including
+  data formats at each stage, transformation logic, and technology choices with version specifications
+- **Map service dependencies explicitly** using architecture diagrams that show not just what services exist, but how
+  they communicate (protocols, ports, authentication methods, data formats)
+- **Define clear milestones and validation checkpoints** for each pipeline stage, allowing me to test components in
+  isolation before integrating them
+- **Research tool compatibility matrices upfront** to avoid mid-project surprises with version mismatches or missing
+  features
+- **Document expected data volumes and performance requirements** early to make informed decisions about resource
+  allocation and technology selection
+- **Plan for error scenarios** by identifying potential failure points and designing retry logic, fallback mechanisms,
+  and monitoring from the start rather than as an afterthought
+
+**Example:** If I had researched DuckDB's S3 access patterns and MinIO health check requirements before implementation,
+I could have designed proper service initialization ordering and health checks into the docker-compose configuration
+from day one, avoiding the HTTP connection errors that required manual task re-triggering.
+
+### 2. Importance of Incremental Development and Testing
+
+**What I Learned:** Attempting to build the entire pipeline end-to-end before testing any individual components led to
+complex debugging sessions where errors could originate from multiple sources. When dimension table creation failed, I
+had to trace back through Airflow task execution, dbt configuration, DuckDB connections, MinIO accessibility, and file
+permissions to identify the root cause. Testing each layer independently would have isolated issues much faster.
+
+**For Future Projects:** I will adopt an incremental, test-driven approach:
+
+- **Build and validate one layer at a time** - First ensure raw data extraction works, then transformation, then
+  loading, rather than building everything simultaneously
+- **Create unit tests for Python functions** before integrating them into Airflow DAGs, allowing me to catch bugs in
+  isolation
+- **Test data transformations with sample data** before running on full datasets to verify logic correctness and
+  performance characteristics
+- **Validate service connectivity independently** (e.g., manually test MinIO S3 access from containers before building
+  automated workflows)
+- **Implement logging and observability from the beginning** so that when issues occur, I have diagnostic information
+  immediately available
+- **Use feature flags or configuration toggles** to enable/disable pipeline components during development, allowing
+  gradual integration
+
+**Example:** I could have created a simple Python script to test HDF5 parsing and Parquet conversion with 10 files
+before building the entire Airflow orchestration layer, catching data type conversion issues early without the overhead
+of debugging through Airflow's execution context.
+
+### 3. Documentation is Development, Not an Afterthought
+
+**What I Learned:** Writing comprehensive documentation after completing the project forced me to revisit and
+re-understand many implementation decisions. This process revealed gaps in my own understanding and inconsistencies in
+the architecture. Starting documentation earlier would have helped solidify design decisions and made the codebase more
+maintainable during development.
+
+**For Future Projects:**
+
+- **Document architecture decisions as they're made** using Architecture Decision Records (ADRs) to capture why specific
+  technologies or patterns were chosen
+- **Write README sections incrementally** as each component is implemented, ensuring documentation stays synchronized
+  with code
+- **Create setup instructions that I personally test** on a clean environment to verify they're accurate and complete
+- **Maintain a troubleshooting log during development** capturing every error encountered and its solution, which
+  becomes valuable documentation for users facing similar issues
+- **Use self-documenting code practices** with clear variable names, docstrings, and type hints that make the codebase
+  understandable without extensive comments
 
 ---
 
