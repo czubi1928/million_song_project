@@ -135,7 +135,7 @@ def process_songs_to_parquet(client, raw_bucket: str, song_keys: list, staging_b
                 continue  # File exists, skip to next
             except client.exceptions.ClientError as e:
                 if e.response['Error']['Code'] == '404':
-                    logger.info(f"File {output_key} does not exist in bucket {staging_bucket}.")
+                    logger.debug(f"File {output_key} does not exist in bucket {staging_bucket}.")
                 else:
                     logger.error(f"Error checking existence of {output_key}: {e}")
                     continue  # On other errors, skip to next
@@ -221,7 +221,7 @@ def process_users_to_parquet_chunked(client, raw_bucket: str, user_keys: list, s
                     continue  # File exists, skip to next
                 except client.exceptions.ClientError as e:
                     if e.response['Error']['Code'] == '404':
-                        logger.info(f"File {output_key} does not exist in bucket {staging_bucket}.")
+                        logger.debug(f"File {output_key} does not exist in bucket {staging_bucket}.")
                     else:
                         logger.error(f"Error checking existence of {output_key}: {e}")
                         continue  # On other errors, skip to next

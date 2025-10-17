@@ -2,6 +2,7 @@ import logging
 import os
 import shutil
 import sys
+from datetime import timedelta
 
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
@@ -190,6 +191,19 @@ def million_song_dag():
             logger.error(f'Permission denied: Unable to create directory {temp_data_dir}.')
             raise
 
+        # for dataset_name, dataset_url in datasets.items():
+        dataset_name = 'song_dataset'
+        logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
+
+        # Check if something already exists in the bucket
+        # If yes, skip the download and extraction
+        file_count = count_files_in_bucket(client, staging_bucket_name, dataset_name)
+        if file_count > 0:
+            logger.warning(
+                f'Bucket "{staging_bucket_name}" already contains {file_count} files for dataset "{dataset_name}". '
+                f'Skipping transforming...')
+            return
+
         song_keys, user_keys = find_files_in_bucket(client, raw_bucket_name)
 
         # Process the song (.h5) files
@@ -241,32 +255,32 @@ def million_song_dag():
         """Prepare the DBT environment by installing dependencies."""
         return f'dbt deps {dbt_part_command}'
 
-    @task.bash(task_id='create_dim_artists_table')
+    @task.bash(task_id='create_dim_artists_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_artists_table_task() -> str:
         """Load fact and dimension tables into the DuckDB database using DBT."""
         return f'dbt run --select dim_artists {dbt_part_command}'
 
-    @task.bash(task_id='create_dim_songs_table')
+    @task.bash(task_id='create_dim_songs_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_songs_table_task() -> str:
         """Load fact and dimension tables into the DuckDB database using DBT."""
         return f'dbt run --select dim_songs {dbt_part_command}'
 
-    @task.bash(task_id='create_dim_users_table')
+    @task.bash(task_id='create_dim_users_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_users_table_task() -> str:
         """Load fact and dimension tables into the DuckDB database using DBT."""
         return f'dbt run --select dim_users {dbt_part_command}'
 
-    @task.bash(task_id='create_fact_plays_table')
+    @task.bash(task_id='create_fact_plays_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_fact_plays_table_task() -> str:
         """Load fact and dimension tables into the DuckDB database using DBT."""
         return f'dbt run --select fact_plays {dbt_part_command}'
 
-    @task.bash(task_id='test_data_quality')
+    @task.bash(task_id='test_data_quality', retries=3, retry_delay=timedelta(minutes=1))
     def test_data_quality_task() -> str:
         """Run data quality tests using DBT."""
         return f'dbt test {dbt_part_command}'
 
-    @task.bash(task_id='create_dbt_docs')
+    @task.bash(task_id='create_dbt_docs', retries=3, retry_delay=timedelta(minutes=1))
     def create_dbt_docs_task() -> str:
         """Run data quality tests using DBT."""
         return f'dbt docs generate {dbt_part_command}'

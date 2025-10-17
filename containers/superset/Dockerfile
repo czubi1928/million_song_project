@@ -1,9 +1,9 @@
 FROM apache/superset:latest-dev
 
-
 USER root
 
 COPY ./superset-init.sh /superset-init.sh
+RUN chmod +x /superset-init.sh
 
 COPY superset_config.py /app/
 
@@ -15,10 +15,7 @@ RUN /app/.venv/bin/python -m ensurepip && \
 
 RUN /app/.venv/bin/python -c "import duckdb_engine; import duckdb; print('DuckDB OK')"
 
-RUN chown -R 1000:1000 /app/data
-
 RUN usermod -aG root superset
-
 
 USER superset
 
