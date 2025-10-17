@@ -268,23 +268,26 @@ Star schema centered on song play events with dimensions for songs, artists, and
 
 ## 🔧 Troubleshooting
 
-### Issue 1: DuckDB Database Permission Denied
+### Issue 1: Permissions Denied
 
 **Error Message:**
 
 ```
 IO Error: Cannot open file "/opt/airflow/data/million_song.db": Permission denied
+Permission denied: '/opt/airflow/dbt/target/index.html'
 ```
 
 **Root Cause:** DuckDB database file permissions are determined by the user/process that creates the file. When running
 in Docker containers with different user IDs, permission conflicts can occur between Airflow workers and dbt processes
-trying to access the same database file.
+trying to access the same database file. The same situation applies to the dbt target directory where documentation files
+are generated.
 
 **Solution:**
 
 ```bash
 # Change permissions to allow read/write access
-chmod 777 {optional_path}/million_song.db
+chmod 777 million_song.db
+chmod -R 777 /opt/airflow/dbt/target/
 ```
 
 **Alternative Solution (Recommended for Production):**
