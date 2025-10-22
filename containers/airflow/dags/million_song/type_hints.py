@@ -1,5 +1,5 @@
 """Type definitions for the Million Song project."""
-from typing import Protocol, Any
+from typing import Any, Protocol
 
 
 class S3Client(Protocol):

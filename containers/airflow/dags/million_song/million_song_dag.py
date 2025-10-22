@@ -16,22 +16,14 @@ if str(current_dir) not in sys.path:
     sys.path.append(str(current_dir))
 
 import config
-from extract import (
-    get_filename_from_url,
-    download_dataset,
-    extract_archive,
-    find_files_to_upload
-)
-from transform import (
-    process_songs_to_parquet,
-    process_users_to_parquet_chunked
-)
+from extract import download_dataset, extract_archive, find_files_to_upload, get_filename_from_url
+from transform import process_songs_to_parquet, process_users_to_parquet_chunked
 from utils.s3_utility import (
-    create_client,
-    create_bucket,
-    upload_file_to_bucket,
     count_files_in_bucket,
-    find_files_in_bucket
+    create_bucket,
+    create_client,
+    find_files_in_bucket,
+    upload_file_to_bucket,
 )
 
 # --- Declarations ---

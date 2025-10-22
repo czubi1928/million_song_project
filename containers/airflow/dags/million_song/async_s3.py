@@ -15,7 +15,7 @@ except ImportError:
     ASYNC_AVAILABLE = False
     aioboto3 = None
 
-from exceptions import S3OperationError, ConfigurationError
+from exceptions import ConfigurationError, S3OperationError
 
 if TYPE_CHECKING:
     from typing import List, Tuple

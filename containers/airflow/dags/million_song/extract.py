@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import requests
 
 from enums import ArchiveType
-from exceptions import DownloadError, ArchiveExtractionError
+from exceptions import ArchiveExtractionError, DownloadError
 
 logger = logging.getLogger(__name__)
 

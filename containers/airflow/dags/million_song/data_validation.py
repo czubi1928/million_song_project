@@ -4,9 +4,10 @@ from pathlib import Path
 from typing import Any
 
 try:
-    import great_expectations as gx
-    from great_expectations.core.batch import RuntimeBatchRequest
     from great_expectations.checkpoint import SimpleCheckpoint
+    from great_expectations.core.batch import RuntimeBatchRequest
+
+    import great_expectations as gx
     GX_AVAILABLE = True
 except ImportError:
     GX_AVAILABLE = False
