@@ -5,13 +5,18 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="040c35fc-4840-472d-9ff6-ebd86a9b0446" name="Changes" comment="Final touch">
+      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/assets/images/dbt_docs_preview.png" beforeDir="false" afterPath="$PROJECT_DIR$/assets/images/dbt_docs_preview.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/extract.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/extract.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/transform.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/transform.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/dbt/entrypoint.sh" beforeDir="false" afterPath="$PROJECT_DIR$/containers/dbt/entrypoint.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/superset/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/containers/superset/superset-init.sh" beforeDir="false" afterPath="$PROJECT_DIR$/containers/superset/superset-init.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/s3_utility.py" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/dags/million_song/utils/s3_utility.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/containers/airflow/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/containers/airflow/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,7 +42,7 @@
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/czubi1928/million_song_project&quot;,
+    &quot;url&quot;: &quot;https://github.com/czubi1928/million_song_project.git&quot;,
     &quot;accountId&quot;: &quot;5de270cd-0222-4adc-9fa0-c53952ce45cf&quot;
   }
 }</component>
@@ -52,28 +57,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python._tests.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.tests.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.testy.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.the_same_test_ad_up.executor&quot;: &quot;Debug&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;SHELLCHECK.PATH&quot;: &quot;C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/assets/images&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.sourceCode.Python&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python._tests.executor": "Debug",
+    "Python.tests.executor": "Debug",
+    "Python.testy.executor": "Debug",
+    "Python.the_same_test_ad_up.executor": "Debug",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHELLCHECK.PATH": "C:\\Users\\pczub\\AppData\\Roaming\\JetBrains\\PyCharmCE2025.1\\plugins\\Shell Script\\shellcheck.exe",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "C:/Users/pczub/PycharmProjects/data_engineering_projects/million_song_project/containers/airflow",
+    "settings.editor.selected.configurable": "preferences.sourceCode.Python"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\containers\airflow" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\assets\images" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\dbt\models" />
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp\user_dataset" />
-      <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data\temp" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="C:\Users\pczub\PycharmProjects\data_engineering_projects\million_song_project\data" />
@@ -228,13 +233,29 @@
     </task>
     <task id="LOCAL-00017" summary="Final touch">
       <option name="closed" value="true" />
-      <created>1760623001826</created>
+      <created>1760620231320</created>
       <option name="number" value="00017" />
       <option name="presentableId" value="LOCAL-00017" />
       <option name="project" value="LOCAL" />
-      <updated>1760623001826</updated>
+      <updated>1760620231320</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="Final touch">
+      <option name="closed" value="true" />
+      <created>1760694206270</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1760694206270</updated>
+    </task>
+    <task id="LOCAL-00019" summary="Final touch">
+      <option name="closed" value="true" />
+      <created>1760696656087</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1760696656087</updated>
+    </task>
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -276,10 +297,6 @@
           <url>file://$PROJECT_DIR$/utils/etl.py</url>
           <line>146</line>
           <option name="timeStamp" value="5" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/containers/airflow/dags/million_song/million_song_dag.py</url>
-          <option name="timeStamp" value="6" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

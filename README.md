@@ -200,10 +200,47 @@ presentation.
 - **dbt:** Transforms Parquet files from MinIO into analytics-ready dimensional tables (fact_plays, dim_songs,
   dim_artists, dim_users) with automated testing
 - **DuckDB:** Analytical data warehouse that reads directly from Parquet files in MinIO using `read_parquet('s3://...')`
-  and materializes transformed tables
+  and materializes transformed tables. Database persists to `/opt/airflow/data/million_song.db` file inside containers,
+  mounted to `./data/` directory on host via Docker volume. This provides:
+  - Durable storage of dimension and fact tables across container restarts
+  - Fast analytical queries via columnar storage format
+  - Separation of storage (MinIO) and compute (DuckDB) in a lakehouse pattern
+  - Local disk persistence while maintaining ability to query remote Parquet files
 - **Superset:** Provides self-service analytics and dashboard creation for business users
 - **Redis + Celery:** Enables distributed task execution across multiple Airflow workers
 - **PostgreSQL:** Stores Airflow's metadata including DAG definitions, task states, and execution history
+
+
+**Data Persistence Strategy:**
+
+| Layer | Storage Location | Persistence Method | Purpose |
+|-------|-----------------|-------------------|---------|
+| Raw Data | MinIO (`million-song-bucket-raw`) | Object storage persisted to Docker volume `minio-volume` | Immutable source data archive |
+| Staging Data | MinIO (`million-song-bucket-staging`) | Object storage persisted to Docker volume `minio-volume` | Transformed Parquet files |
+| Analytical Tables | DuckDB `/opt/airflow/data/million_song.db` | File-based database on Docker volume | Materialized star schema tables |
+| Airflow Metadata | PostgreSQL database | Docker volume `postgres-volume` | DAG runs, task states, logs |
+| Redis Queue | In-memory | Docker volume `redis-volume` (RDB snapshots) | Celery task queue |
+
+
+**Backup Strategy:**
+
+- MinIO buckets backed by Docker volumes (persistent across restarts)
+- DuckDB database file can be backed up via simple file copy
+- All volumes defined in docker-compose.yaml for data durability
+
+### Scheduling Decision Matrix
+
+| Scenario                       | Schedule                  | Rationale                                       |
+|--------------------------------|---------------------------|-------------------------------------------------|
+| **Static demo data** (current) | `@once`                   | No new data arrives; single load sufficient     |
+| Daily data updates             | `@daily` or `0 2 * * *`   | Process yesterday's data each morning           |
+| Streaming data                 | `@hourly` or `*/15 * * *` | Near-real-time processing of recent events      |
+| Weekly reports                 | `0 0 * * 0`               | Aggregate data every Sunday midnight            |
+| Event-driven                   | External trigger via API  | Process when upstream system signals completion |
+
+**Current Choice:** `@once` - Appropriate for portfolio demonstration with static datasets.
+Production systems with dynamic data would implement scheduled execution with incremental
+loading patterns.
 
 ---
 
@@ -279,8 +316,8 @@ Permission denied: '/opt/airflow/dbt/target/index.html'
 
 **Root Cause:** DuckDB database file permissions are determined by the user/process that creates the file. When running
 in Docker containers with different user IDs, permission conflicts can occur between Airflow workers and dbt processes
-trying to access the same database file. The same situation applies to the dbt target directory where documentation files
-are generated.
+trying to access the same database file. The same situation applies to the dbt target directory where documentation
+files are generated.
 
 **Solution:**
 
@@ -532,5 +569,5 @@ This project is available for portfolio and educational purposes.
 ---
 
 **Built by:** Patryk Czubiński  
-**Contact:** [LinkedIn](www.linkedin.com/in/patryk-czubinski-1928-sql)  
+**Contact:** [LinkedIn](https://www.linkedin.com/in/patryk-czubinski-1928-sql)
 **Portfolio:** [GitHub](https://github.com/czubi1928)

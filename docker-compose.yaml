@@ -116,32 +116,6 @@ services:
       timeout: 20s
       retries: 3
 
-  #  grafana:
-  #     image: grafana/grafana:latest
-  #     restart: unless-stopped
-  #     ports:
-  #       - "3000:3000"
-  #     volumes:
-  #       - ./containers/grafana/data:/var/lib/grafana
-  #       - ./containers/grafana/plugins:/var/lib/grafana/plugins
-  #       - ./containers/grafana/provisioning:/etc/grafana/provisioning
-  #       - ./logs/grafana:/var/log/grafana
-  #     networks:
-  #       - network
-  #     env_file:
-  #       - ./.env
-  #     environment:
-  #       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
-  #       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
-  #       GF_DATABASE_USER: ${GRAFANA_USER}
-  #       GF_DATABASE_PASSWORD: ${GRAFANA_PASSWORD}
-  #       GF_DATABASE_HOST: ${POSTGRES_HOST}
-  #       GF_DATABASE_PORT: ${POSTGRES_PORT}
-  #       GF_DATABASE_NAME: ${POSTGRES_DB}
-  #     depends_on:
-  #       postgres:
-  #         condition: service_healthy
-
   dbt:
     container_name: dbt_docs
     build:

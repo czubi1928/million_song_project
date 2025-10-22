@@ -1,249 +1,334 @@
 import io
 import logging
+from typing import TYPE_CHECKING
 
 import h5py
 import numpy as np
 import pandas as pd
 
+from exceptions import DataTransformationError, S3OperationError
+
+if TYPE_CHECKING:
+    from type_hints import S3Client
+
 logger = logging.getLogger(__name__)
 
 
-def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -> pd.DataFrame | None:
-    """Extracts a single dataset, standardizes columns, and returns a DataFrame."""
+def _check_file_exists(client: 'S3Client', bucket: str, key: str) -> bool:
+    """
+    Check if a file exists in S3 bucket.
+    
+    Args:
+        client: Boto3 S3 client instance.
+        bucket: Name of the S3 bucket.
+        key: Object key to check.
+        
+    Returns:
+        True if file exists, False otherwise.
+    """
     try:
-        df = pd.DataFrame(np.array(obj))
-        df.columns = [str(x).lower() for x in df.columns]
+        client.head_object(Bucket=bucket, Key=key)
+        logger.debug(f"File {key} exists in bucket {bucket}.")
+        return True
+    except client.exceptions.ClientError as e:
+        if e.response['Error']['Code'] == '404':
+            logger.debug(f"File {key} does not exist in bucket {bucket}.")
+            return False
+        raise S3OperationError(
+            f"Error checking file existence",
+            bucket=bucket,
+            key=key
+        ) from e
+
+
+def _read_h5_from_s3(client: 'S3Client', bucket: str, key: str) -> io.BytesIO:
+    """
+    Read HDF5 file from S3 into memory buffer.
+    
+    Args:
+        client: Boto3 S3 client instance.
+        bucket: Name of the S3 bucket.
+        key: Object key to read.
+        
+    Returns:
+        In-memory buffer containing the HDF5 file.
+    """
+    s3_object = client.get_object(Bucket=bucket, Key=key)
+    h5_body = s3_object['Body']
+    return io.BytesIO(h5_body.read())
+
+
+def _write_parquet_to_s3(
+    client: 'S3Client',
+    df: pd.DataFrame,
+    bucket: str,
+    key: str
+) -> None:
+    """
+    Write DataFrame as Parquet to S3.
+    
+    Args:
+        client: Boto3 S3 client instance.
+        df: DataFrame to write.
+        bucket: Name of the S3 bucket.
+        key: Object key for the output file.
+    """
+    buffer = io.BytesIO()
+    df.to_parquet(buffer, engine='pyarrow', index=False)
+    client.put_object(Bucket=bucket, Key=key, Body=buffer.getvalue())
+
+
+def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -> pd.DataFrame | None:
+    """
+    Extract a single HDF5 dataset and convert it to a DataFrame.
+
+    Reads an HDF5 dataset object, converts it to a pandas DataFrame, and
+    standardizes column names. Performs specific transformations for metadata_songs.
+
+    Args:
+        obj: The HDF5 Dataset object to extract.
+        decoding: The character encoding to use (e.g., 'utf-8').
+        table_name: The name identifying the dataset type (e.g., 'metadata_songs').
+
+    Returns:
+        A pandas DataFrame with the extracted and processed data, or None if
+        an error occurs during processing.
+
+    Example:
+        >>> with h5py.File('song.h5', 'r') as f:
+        ...     df = _extract_single_dataset(f['/metadata/songs'], 'utf-8', 'metadata_songs')
+    """
+    try:
+        # Use numpy array for better performance
+        data = np.array(obj)
+        df = pd.DataFrame(data)
+        
+        # Vectorized column name transformation
+        df.columns = df.columns.str.lower()
 
         if table_name == "metadata_songs":
-            # Assuming fixed indices for the columns you need:
-            # You MUST replace these indices with the correct ones from your HDF5 inspection!
-            df = df.rename(columns={
-                "artist_name": "name", "artist_location": "location", "artist_longitude": "longitude",
+            # Use rename with dict for clarity and performance
+            column_mapping = {
+                "artist_name": "name",
+                "artist_location": "location",
+                "artist_longitude": "longitude",
                 "artist_latitude": "latitude"
-            })
-            # for col in ["song_id", "title", "release", "artist_id", "name", "location"]:
-            #     df[col] = df[col].apply(lambda x: x.decode(decoding))
-
-        # 2. Rename and Clean Columns based on the specific dataset (using the established structures)
-        # if table_name == "analysis_songs":
-        #     # Assuming 'track_id' is at index 1 after 'id' insertion
-        #     # The column selection logic you had must be reliable for this to work.
-        #     # IMPORTANT: Re-verify indices if column names are missing!
-        #     # df = df.rename(columns={0: "track_id", 1: "duration", 2: "tempo", 3: "mode", 4: "key", 5: "loudness", 6: "danceability"})
-        #     df["track_id"] = df["track_id"].apply(lambda x: x.decode(decoding))
-        #
-        # elif table_name == "metadata_songs":
-        #     # Assuming fixed indices for the columns you need:
-        #     # You MUST replace these indices with the correct ones from your HDF5 inspection!
-        #     df = df.rename(columns={
-        #         "artist_name": "name", "artist_location": "location", "artist_longitude": "longitude",
-        #         "artist_latitude": "latitude"
-        #     })
-        #     for col in ["song_id", "title", "release", "artist_id", "name", "location"]:
-        #         df[col] = df[col].apply(lambda x: x.decode(decoding))
-        #
-        # elif table_name == "musicbrainz_songs":
-        #     # Assuming 'year' is the only other column besides 'id'
-        #     df = df.rename(columns={0: "year"})
-        #
-        # # 3. Add a column to identify the *source* table (useful for debugging merge)
-        # df['source_table'] = table_name
+            }
+            df = df.rename(columns=column_mapping)
 
         return df
 
     except Exception as e:
-        logger.error(f"Error processing dataset {table_name}: {e}")
-        return None
+        raise DataTransformationError(
+            f"Error processing dataset",
+            dataset_name=table_name
+        ) from e
 
 
-def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list, decoding: str) -> pd.DataFrame | None:
-    """Extracts three datasets from an H5 file and performs an inner merge on the common key."""
+def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list[str], decoding: str) -> pd.DataFrame | None:
+    """
+    Extract and merge multiple datasets from a single HDF5 file.
 
-    analysis_df = None
-    metadata_df = None
-    musicbrainz_df = None
+    Extracts analysis, metadata, and musicbrainz datasets from an HDF5 file
+    and merges them into a single wide DataFrame using pandas concat.
 
-    # 1. Extract all components
+    Args:
+        h5_file: An open HDF5 File object containing the datasets.
+        datasets: List of dataset paths within the HDF5 file to extract.
+        decoding: The character encoding to use for string data.
+
+    Returns:
+        A merged pandas DataFrame containing all datasets, or None if
+        core datasets are missing or extraction fails.
+
+    Example:
+        >>> with h5py.File('song.h5', 'r') as f:
+        ...     df = _extract_and_merge_song_file(
+        ...         f,
+        ...         ['/analysis/songs', '/metadata/songs'],
+        ...         'utf-8'
+        ...     )
+    """
+    # Pre-allocate dict for better performance
+    dataframes = {}
+
+    # Extract all components
     for path in datasets:
+        if path not in h5_file:
+            continue
+            
         table_name = path.lstrip("/").replace("/", "_")
-        if path in h5_file:
-            df = _extract_single_dataset(h5_file[path], decoding, table_name)
-            if df is None: continue
+        df = _extract_single_dataset(h5_file[path], decoding, table_name)
+        
+        if df is not None:
+            dataframes[table_name] = df
 
-            if table_name == "analysis_songs":
-                analysis_df = df
-            elif table_name == "metadata_songs":
-                metadata_df = df
-            elif table_name == "musicbrainz_songs":
-                musicbrainz_df = df
-
-    if analysis_df is None or metadata_df is None:
+    # Check for required datasets
+    if "analysis_songs" not in dataframes or "metadata_songs" not in dataframes:
         logger.warning(f"Skipping file {h5_file}: Missing core datasets.")
         return None
 
-    # 2. MERGE: Join analysis and metadata on the common song identifier.
-    # MSD commonly uses a track/song ID relationship. We'll assume 'song_id' or 'id' is the join key.
-
-    # We will use the 'id' (which is the unique file identifier) and assume the rows within
-    # each dataset align naturally by index, OR we need the explicit song_id/track_id.
-
-    # For simplicity (and assuming MSD's structure for the purpose of this example):
-    # We join analysis and metadata on 'id' (the file ID) and then drop redundant file IDs.
-
-    # Assuming track_id is present in analysis and song_id in metadata:
-
-    # merged_df = analysis_df.merge(
-    #     metadata_df.drop(columns=['id', 'source_table'], errors='ignore'),
-    #     left_on='id', right_on='id',  # NOTE: This join is often inadequate for MSD,
-    #     # a more robust key like a specific song/track ID is needed.
-    #     how='left',
-    #     suffixes=('_analysis', '_metadata')
-    # )
-
-    # if musicbrainz_df is not None:
-    #     merged_df = merged_df.merge(
-    #         musicbrainz_df.drop(columns=['id', 'source_table'], errors='ignore'),
-    #         left_on='id', right_on='id',
-    #         how='left',
-    #         suffixes=('_merged', '_musicbrainz')
-    #     )
-
-    merged_df = pd.concat([analysis_df, metadata_df, musicbrainz_df], axis=1)
+    # Concat all dataframes at once (more efficient than multiple merges)
+    merged_df = pd.concat(dataframes.values(), axis=1)
 
     logger.debug(f"Merged DataFrame shape: {merged_df.shape}")
     return merged_df
 
 
-# --- MODIFIED FUNCTION 1: Process Songs (Single Output File) ---
-def process_songs_to_parquet(client, raw_bucket: str, song_keys: list, staging_bucket: str, datasets_to_extract: list,
-                             decoding: str):
+def process_songs_to_parquet(
+    client: 'S3Client',
+    raw_bucket: str,
+    song_keys: list[str],
+    staging_bucket: str,
+    datasets_to_extract: list[str],
+    decoding: str
+) -> None:
     """
-    Reads H5 files from S3, merges the three datasets into one wide DataFrame,
-    and writes a single Parquet file to staging, preserving the key structure.
+    Process HDF5 song files from S3 and convert them to Parquet format.
+
+    Reads HDF5 files from S3, extracts and merges multiple datasets into wide
+    DataFrames, and writes the results as Parquet files to a staging bucket.
+    Preserves the key structure from raw to staging.
+
+    Args:
+        client: Boto3 S3 client for AWS/MinIO operations.
+        raw_bucket: Name of the S3 bucket containing raw HDF5 files.
+        song_keys: List of S3 object keys for HDF5 files to process.
+        staging_bucket: Name of the S3 bucket for output Parquet files.
+        datasets_to_extract: List of HDF5 dataset paths to extract from each file.
+        decoding: Character encoding for string data (e.g., 'utf-8').
+
+    Raises:
+        Exception: If file processing fails for any song file.
+
+    Example:
+        >>> process_songs_to_parquet(
+        ...     s3_client,
+        ...     'raw-bucket',
+        ...     ['songs/A/B/C/track.h5'],
+        ...     'staging-bucket',
+        ...     ['/analysis/songs', '/metadata/songs'],
+        ...     'utf-8'
+        ... )
     """
     logger.info('Starting processing of song dataset files (Merged Output)...')
 
     for raw_key in song_keys:
         # Determine the base output path for this file
-        # Example: raw_key = 'songs/A/B/C/TRABC12345.h5' -> output_key = 'songs/A/B/C/TRABC12345.parquet'
         output_key = raw_key.rsplit('.', 1)[0] + '.parquet'
 
+        # Check if output already exists
+        if _check_file_exists(client, staging_bucket, output_key):
+            continue
+
         try:
-            try:
-                client.head_object(Bucket=staging_bucket, Key=output_key)
-                logger.debug(f"File {output_key} exists in bucket {staging_bucket}.")
-                continue  # File exists, skip to next
-            except client.exceptions.ClientError as e:
-                if e.response['Error']['Code'] == '404':
-                    logger.debug(f"File {output_key} does not exist in bucket {staging_bucket}.")
-                else:
-                    logger.error(f"Error checking existence of {output_key}: {e}")
-                    continue  # On other errors, skip to next
-
-            # 1. READ the H5 file stream
-            s3_object = client.get_object(Bucket=raw_bucket, Key=raw_key)
-            h5_body = s3_object['Body']
-
-            # Load the entire stream into a fully seekable in-memory buffer
-            in_memory_buffer = io.BytesIO(h5_body.read())
+            # Read H5 file from S3
+            in_memory_buffer = _read_h5_from_s3(client, raw_bucket, raw_key)
 
             with h5py.File(in_memory_buffer, 'r') as h5_file:
-
-                # 2. EXTRACT AND MERGE the data
+                # Extract and merge datasets
                 final_df = _extract_and_merge_song_file(h5_file, datasets_to_extract, decoding)
 
                 if final_df is None or final_df.empty:
                     logger.warning(f"Final merged data for {raw_key} was empty. Skipping write.")
                     continue
 
-                # 3. WRITE the single Parquet file to S3
-                buffer = io.BytesIO()
-                final_df.to_parquet(buffer, engine='pyarrow', index=False)
-
-                # client.put_object(Bucket=staging_bucket, Key=output_key, Body=buffer.getvalue())
-                # upload_file_to_bucket(client, staging_bucket, buffer.getvalue(), output_key)
-
-                client.put_object(
-                    Bucket=staging_bucket,
-                    Key=output_key,
-                    Body=buffer.getvalue()  # Pass the raw byte content
-                )
-
+                # Write to S3
+                _write_parquet_to_s3(client, final_df, staging_bucket, output_key)
                 logger.debug(f"Wrote merged song data for {raw_key} to s3://{staging_bucket}/{output_key}")
+                
+        except DataTransformationError:
+            # Re-raise our custom exceptions
+            raise
         except Exception as e:
-            logger.error(f'Failed to process file key {raw_key}: {e}')
+            raise DataTransformationError(
+                f'Failed to process file',
+                dataset_name=raw_key
+            ) from e
 
     logger.info("Song dataset processing complete.")
 
 
-# --- MODIFIED FUNCTION 2: Process Users (Naming Remains Simple) ---
-def process_users_to_parquet_chunked(client, raw_bucket: str, user_keys: list, staging_bucket: str):
+def process_users_to_parquet_chunked(
+    client: 'S3Client',
+    raw_bucket: str,
+    user_keys: list[str],
+    staging_bucket: str
+) -> None:
     """
-    Reads large user .txt files in chunks to prevent OOM errors,
-    transforms, and writes each chunk as a separate Parquet file to staging.
+    Process large user text files from S3 and convert them to Parquet format.
+
+    Reads large user interaction .txt files in chunks to prevent out-of-memory
+    errors. Each chunk is transformed and written as a separate Parquet file
+    to the staging bucket.
+
+    Args:
+        client: Boto3 S3 client for AWS/MinIO operations.
+        raw_bucket: Name of the S3 bucket containing raw user data files.
+        user_keys: List of S3 object keys for user .txt files to process.
+        staging_bucket: Name of the S3 bucket for output Parquet files.
+
+    Raises:
+        Exception: If file processing fails for any user file.
+
+    Note:
+        Uses a chunk size of 1,000,000 rows to balance memory usage and
+        processing efficiency. Each chunk is saved as a separate file
+        with naming pattern: {base_name}_chunk_{N}.parquet
+
+    Example:
+        >>> process_users_to_parquet_chunked(
+        ...     s3_client,
+        ...     'raw-bucket',
+        ...     ['users/train_triplets.txt'],
+        ...     'staging-bucket'
+        ... )
     """
     logger.info('Starting processing of user dataset files via chunking...')
 
-    # Use a safe chunk size (adjust based on worker memory, 1M rows is a good start)
-    CHUNK_SIZE = 1_000_000
+    # Import chunk size from config
+    from config import CHUNK_SIZE
 
     for raw_key in user_keys:
         try:
             s3_object = client.get_object(Bucket=raw_bucket, Key=raw_key)
-
-            # 1. Use io.TextIOWrapper to handle the streaming content
-            # body_stream = io.TextIOWrapper(s3_object['Body'], encoding='utf-8')
             body_stream = s3_object['Body']
 
-            # 2. Use read_csv with chunksize
+            # Use read_csv with optimized parameters
             csv_iterator = pd.read_csv(
                 body_stream,
                 sep="\t",
-                encoding='utf-8',  # Explicitly handle decoding
+                encoding='utf-8',
                 header=None,
                 names=["user_id", "song_id", "play_count"],
-                chunksize=CHUNK_SIZE  # <-- CRITICAL CHANGE
+                chunksize=CHUNK_SIZE,
+                engine='c',  # Use faster C engine
+                dtype={'user_id': 'str', 'song_id': 'str', 'play_count': 'int32'}  # Explicit dtypes for performance
             )
 
             base_output_name = raw_key.rsplit('.', 1)[0]
-            chunk_index = 0
 
-            for df_chunk in csv_iterator:
+            for chunk_index, df_chunk in enumerate(csv_iterator):
                 if df_chunk.empty:
                     continue
 
-                # Construct the final staging key: users/file_chunk_N.parquet
                 output_key = f"{base_output_name}_chunk_{chunk_index}.parquet"
 
-                try:
-                    client.head_object(Bucket=staging_bucket, Key=output_key)
-                    logger.debug(f"File {output_key} exists in bucket {staging_bucket}.")
-                    continue  # File exists, skip to next
-                except client.exceptions.ClientError as e:
-                    if e.response['Error']['Code'] == '404':
-                        logger.debug(f"File {output_key} does not exist in bucket {staging_bucket}.")
-                    else:
-                        logger.error(f"Error checking existence of {output_key}: {e}")
-                        continue  # On other errors, skip to next
+                # Check if chunk already exists
+                if _check_file_exists(client, staging_bucket, output_key):
+                    continue
 
-                buffer = io.BytesIO()
-                df_chunk.to_parquet(buffer, engine='pyarrow', index=False)
-
-                # upload_file_to_bucket(client, staging_bucket, buffer.getvalue(), output_key)
-
-                # --- CRITICAL FIX: Use client.put_object for in-memory bytes ---
-                # This bypasses the faulty utility function that was calling upload_file
-                client.put_object(
-                    Bucket=staging_bucket,
-                    Key=output_key,
-                    Body=buffer.getvalue()  # Pass the raw byte content
-                )
-
+                # Write chunk to S3
+                _write_parquet_to_s3(client, df_chunk, staging_bucket, output_key)
                 logger.info(f"Wrote chunk {chunk_index} of {raw_key} to s3://{staging_bucket}/{output_key}")
 
-                chunk_index += 1
-        except Exception as e:
-            logger.error(f"Failed to process user file key {raw_key}: {e}")
+        except DataTransformationError:
+            # Re-raise our custom exceptions
             raise
+        except Exception as e:
+            raise DataTransformationError(
+                f"Failed to process user file",
+                dataset_name=raw_key
+            ) from e
 
     logger.info("User dataset processing complete.")

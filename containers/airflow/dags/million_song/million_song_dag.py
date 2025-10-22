@@ -1,21 +1,38 @@
 import logging
-import os
 import shutil
 import sys
 from datetime import timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 from airflow.decorators import dag, task
 from airflow.models.baseoperator import chain
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-if current_dir not in sys.path:
-    sys.path.append(current_dir)
+if TYPE_CHECKING:
+    from type_hints import S3Client
+
+current_dir = Path(__file__).parent
+if str(current_dir) not in sys.path:
+    sys.path.append(str(current_dir))
 
 import config
-from extract import get_filename_from_url, download_dataset, extract_archive, find_files_to_upload
-from transform import process_songs_to_parquet, process_users_to_parquet_chunked
-from utils.s3_utility import create_client, create_bucket, upload_file_to_bucket, count_files_in_bucket, \
+from extract import (
+    get_filename_from_url,
+    download_dataset,
+    extract_archive,
+    find_files_to_upload
+)
+from transform import (
+    process_songs_to_parquet,
+    process_users_to_parquet_chunked
+)
+from utils.s3_utility import (
+    create_client,
+    create_bucket,
+    upload_file_to_bucket,
+    count_files_in_bucket,
     find_files_in_bucket
+)
 
 # --- Declarations ---
 raw_bucket_name = config.RAW_BUCKET_NAME
@@ -26,22 +43,75 @@ database_path = config.DATABASE_PATH
 datasets_to_extract = config.H5_DATASETS_TO_PROCESS
 dbt_part_command = config.DBT_PART_COMMAND
 
-# --- Define the necessary environment variables here ---
-DBT_MINIO_ENV = {
-    # 1. Standard AWS Variables (CRITICAL for DuckDB persistence)
-    'AWS_ENDPOINT_URL': 'http://localhost:9000',
-    'AWS_ACCESS_KEY_ID': 'minio',
-    'AWS_SECRET_ACCESS_KEY': 'trN3FZfytfpMe4YJ',
-    'AWS_ALLOW_HTTP': 'true',
-}
-
 logger = logging.getLogger(__name__)
 
 
-# --- DAG Definition ---
+# --- Helper Functions ---
+def _ensure_temp_directory(temp_dir: Path | str) -> None:
+    """
+    Ensure the temporary directory exists.
+
+    Args:
+        temp_dir: Path to the temporary directory.
+
+    Raises:
+        PermissionError: If unable to create the directory.
+    """
+    temp_path = Path(temp_dir)
+    temp_path.mkdir(parents=True, exist_ok=True)
+    logger.info(f"Ensured temporary directory exists: {temp_path}")
+
+
+def _should_skip_processing(client: 'S3Client', bucket_name: str, dataset_name: str, operation: str) -> bool:
+    """
+    Check if processing should be skipped based on existing files in bucket.
+
+    Args:
+        client: S3 client instance.
+        bucket_name: Name of the bucket to check.
+        dataset_name: Name of the dataset being processed.
+        operation: Description of the operation (for logging).
+
+    Returns:
+        True if files already exist and processing should be skipped, False otherwise.
+    """
+    file_count = count_files_in_bucket(client, bucket_name, dataset_name)
+    if file_count > 0:
+        logger.info(
+            f'Found {file_count} files for "{dataset_name}" in "{bucket_name}" bucket. '
+            f'Skipping {operation}.'
+        )
+        return True
+    return False
+
+
+def _cleanup_temp_directory(temp_dir: Path | str) -> None:
+    """
+    Clean up the temporary directory.
+
+    Args:
+        temp_dir: Path to the temporary directory to remove.
+
+    Raises:
+        OSError: If unable to remove the directory.
+    """
+    temp_path = Path(temp_dir)
+    if temp_path.exists():
+        try:
+            shutil.rmtree(temp_path)
+            logger.info(f"Cleaned up temporary directory: {temp_path}")
+        except OSError as e:
+            logger.warning(f"Error cleaning up temporary directory {temp_path}: {e}")
+
+
+# --- DAG: million_song_dag ---
 @dag(
     dag_id='million_song_dag',  # Unique DAG ID for Airflow UI
-    schedule='@once',  # Runs once on Airflow startup when the DAG is unpaused
+    schedule='@once',  # Static demo data - no recurring schedule needed
+    # NOTE: '@once' is appropriate here because the Million Song Dataset and Taste Profile
+    # data are static historical snapshots. No new data arrives, so scheduled runs would
+    # reprocess identical data without benefit. Production pipelines with live data would
+    # use '@daily' or '@hourly' with incremental loading logic to process only new records.
     catchup=False,  # Prevents backfilling of historical runs
     dagrun_timeout=None,
     tags=['million-song', 'lakehouse', 'elt', 'minio', 'duckdb', 'dbt', 'parquet'],
@@ -75,7 +145,7 @@ logger = logging.getLogger(__name__)
     **Pipeline Flow:**
     1. **Create Buckets:** Initialize MinIO buckets (`raw` and `staging`) for data lake storage
     2. **Extract Datasets:** Download archives from URLs, extract files, upload to `raw` bucket
-    3. **Transform to Parquet:** 
+    3. **Transform to Parquet:**
        - Process HDF5 files → extract song/artist attributes → convert to Parquet → upload to `staging` bucket
        - Process TXT files → parse user listening data → convert to Parquet → upload to `staging` bucket
     4. **Prepare dbt Environment:** Install dbt dependencies and configure DuckDB connection with MinIO
@@ -100,7 +170,21 @@ logger = logging.getLogger(__name__)
 def million_song_dag():
     @task(task_id='create_buckets')
     def create_buckets_task():
-        """Create buckets in the S3 object storage."""
+        """
+        Create raw and staging buckets in MinIO object storage.
+
+        Initializes the S3 client and creates both raw and staging buckets
+        required for the lakehouse architecture. Idempotent - silently succeeds
+        if buckets already exist.
+
+        Raises:
+            ClientError: If bucket creation fails for reasons other than
+                the bucket already existing.
+
+        Note:
+            Creates buckets defined in config.RAW_BUCKET_NAME and
+            config.STAGING_BUCKET_NAME.
+        """
 
         logger.info('Starting task for creating buckets...')
 
@@ -113,41 +197,50 @@ def million_song_dag():
 
     @task(task_id='extract_datasets')
     def extract_datasets_task():
-        """Extracts the "Million Song" dataset from the specified URLs and uploads to S3."""
+        """
+        Download, extract, and upload Million Song datasets to raw bucket.
+
+        Orchestrates the complete extraction pipeline:
+        1. Downloads dataset archives from configured URLs
+        2. Extracts compressed files (tar.gz, zip)
+        3. Uploads extracted files to MinIO raw bucket
+        4. Cleans up temporary files
+
+        The task is idempotent - skips processing if files already exist in
+        the raw bucket. Processes both song dataset (HDF5 files) and user
+        dataset (text files).
+
+        Raises:
+            PermissionError: If unable to create temporary directories.
+            OSError: If file operations fail during extraction or cleanup.
+
+        Note:
+            Downloads datasets from URLs defined in config.DATASETS_TO_DOWNLOAD.
+            Uses temporary directory defined in config.TEMP_DATA_DIR.
+        """
 
         logger.info('Starting task for extracting datasets...')
 
         client = create_client()
 
         # Ensure the base temporary directory exists
-        try:
-            os.makedirs(temp_data_dir, exist_ok=True)
-            logger.debug(f'Temporary directory ensured at {temp_data_dir}.')
-        except PermissionError:
-            logger.error(f'Permission denied: Unable to create directory {temp_data_dir}.')
-            raise
+        _ensure_temp_directory(temp_data_dir)
 
         for dataset_name, dataset_url in datasets.items():
             logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
 
             # Check if something already exists in the bucket
-            # If yes, skip the download and extraction
-            file_count = count_files_in_bucket(client, raw_bucket_name, dataset_name)
-            if file_count > 0:
-                logger.warning(
-                    f'Bucket "{raw_bucket_name}" already contains {file_count} files for dataset "{dataset_name}". '
-                    f'Skipping download and extraction...')
+            if _should_skip_processing(client, raw_bucket_name, dataset_name, 'download and extraction'):
                 continue
 
-            # Get the filename from the URL
             filename = get_filename_from_url(dataset_url)
 
-            # Define paths
-            file_folder = str(os.path.join(temp_data_dir, dataset_name))
-            file_path = str(os.path.join(file_folder, filename))
+            # Define paths using pathlib
+            file_folder = Path(temp_data_dir) / dataset_name
+            file_path = file_folder / filename
 
             # Ensure the directory exists
-            os.makedirs(file_folder, exist_ok=True)
+            file_folder.mkdir(parents=True, exist_ok=True)
 
             # Download dataset
             download_dataset(dataset_url, filename, file_path)
@@ -156,11 +249,10 @@ def million_song_dag():
             extract_archive(filename, file_folder, file_path)
 
             # Delete archive file
-            if os.path.exists(file_path):
+            if file_path.exists():
                 try:
-                    os.remove(file_path)
+                    file_path.unlink()
                 except OSError as e:
-                    # This catches potential issues like permission errors even if the file exists
                     logger.warning(f'Error deleting archive {file_path}: {e}')
 
             # Find extracted files and upload to "s3" bucket
@@ -170,38 +262,45 @@ def million_song_dag():
                 upload_file_to_bucket(client, raw_bucket_name, file_path, object_path)
 
         # Clean up temporary directory
-        if os.path.exists(temp_data_dir):
-            shutil.rmtree(temp_data_dir)
+        _cleanup_temp_directory(temp_data_dir)
 
         logger.info('Task for extracting datasets completed!')
 
     @task(task_id='transform_raw_files_to_parquet')
     def transform_raw_files_to_parquet_task():
-        """Transform files in the raw bucket to Parquet format and upload to staging bucket."""
+        """
+        Transform raw HDF5 and text files to Parquet format in staging bucket.
+
+        Processes files from the raw bucket and converts them to efficient
+        Parquet format for analytical queries:
+        - HDF5 song files: Extracts and merges datasets, converts to Parquet
+        - Text user files: Parses tab-separated data in chunks, converts to Parquet
+
+        The task is idempotent - skips transformation if Parquet files already
+        exist in the staging bucket. Uses chunked processing for large files
+        to prevent memory issues.
+
+        Raises:
+            PermissionError: If unable to create temporary directories.
+            Exception: If file processing fails during transformation.
+
+        Note:
+            Transforms files from config.RAW_BUCKET_NAME to config.STAGING_BUCKET_NAME.
+            Uses datasets defined in config.H5_DATASETS_TO_PROCESS.
+        """
 
         logger.info('Starting task for transforming files to Parquet...')
 
         client = create_client()
 
         # Ensure the base temporary directory exists
-        try:
-            os.makedirs(temp_data_dir, exist_ok=True)
-            logger.debug(f'Temporary directory ensured at {temp_data_dir}.')
-        except PermissionError:
-            logger.error(f'Permission denied: Unable to create directory {temp_data_dir}.')
-            raise
-
-        # for dataset_name, dataset_url in datasets.items():
-        dataset_name = 'song_dataset'
-        logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
+        _ensure_temp_directory(temp_data_dir)
 
         # Check if something already exists in the bucket
-        # If yes, skip the download and extraction
-        file_count = count_files_in_bucket(client, staging_bucket_name, dataset_name)
-        if file_count > 0:
-            logger.warning(
-                f'Bucket "{staging_bucket_name}" already contains {file_count} files for dataset "{dataset_name}". '
-                f'Skipping transforming...')
+        dataset_name = 'song_dataset'
+        logger.info(f'Processing "{dataset_name}" dataset...')
+
+        if _should_skip_processing(client, staging_bucket_name, dataset_name, 'transforming'):
             return
 
         song_keys, user_keys = find_files_in_bucket(client, raw_bucket_name)
@@ -231,58 +330,144 @@ def million_song_dag():
             logger.warning("No user files found to process.")
 
         # Clean up temporary directory
-        if os.path.exists(temp_data_dir):
-            shutil.rmtree(temp_data_dir)
+        _cleanup_temp_directory(temp_data_dir)
 
         logger.info('Task for transforming files to Parquet completed!')
 
-    # @task(task_id='create_database')
-    # def create_database_task():
-    #     """Create the DuckDB database file if it doesn't exist."""
-    #
-    #     try:
-    #         conn = duckdb.connect(database=database_path, read_only=False)
-    #         logger.info(f'Connection to the DuckDB database established successfully!')
-    #         conn.close()
-    #     except IOError:
-    #         logger.info(f'IOError: Unable to access or create the database file at {database_path}.')
-    #     except Exception as e:
-    #         logger.error(f'An error occurred while connecting to the database: {e}')
-    #         raise
-
     @task.bash(task_id='prepare_dbt_environment')
     def prepare_dbt_environment_task() -> str:
-        """Prepare the DBT environment by installing dependencies."""
+        """
+        Install dbt dependencies from packages.yml.
+
+        Prepares the dbt environment by installing required packages and
+        dependencies defined in the dbt project's packages.yml file.
+
+        Returns:
+            Bash command string to install dbt dependencies.
+
+        Note:
+            Uses dbt project directory and profile from config.DBT_PART_COMMAND.
+        """
         return f'dbt deps {dbt_part_command}'
 
     @task.bash(task_id='create_dim_artists_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_artists_table_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
+        """
+        Create dim_artists dimension table using dbt.
+
+        Runs the dbt model to build the artists dimension table with attributes
+        including artist_sk, artist_id, name, location, latitude, and longitude.
+        Reads from staging Parquet files in MinIO.
+
+        Returns:
+            Bash command string to run the dim_artists dbt model.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Uses DuckDB to query Parquet files directly from MinIO.
+        """
         return f'dbt run --select dim_artists {dbt_part_command}'
 
     @task.bash(task_id='create_dim_songs_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_songs_table_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
+        """
+        Create dim_songs dimension table using dbt.
+
+        Runs the dbt model to build the songs dimension table with attributes
+        including song_sk, song_id, title, release, year, duration, tempo,
+        key, mode, and loudness. Reads from staging Parquet files in MinIO.
+
+        Returns:
+            Bash command string to run the dim_songs dbt model.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Uses DuckDB to query Parquet files directly from MinIO.
+        """
         return f'dbt run --select dim_songs {dbt_part_command}'
 
     @task.bash(task_id='create_dim_users_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_users_table_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
+        """
+        Create dim_users dimension table using dbt.
+
+        Runs the dbt model to build the users dimension table with attributes
+        including user_sk and user_id. Extracts unique users from staging
+        Parquet files in MinIO.
+
+        Returns:
+            Bash command string to run the dim_users dbt model.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Uses DuckDB to query Parquet files directly from MinIO.
+        """
         return f'dbt run --select dim_users {dbt_part_command}'
 
     @task.bash(task_id='create_fact_plays_table', retries=3, retry_delay=timedelta(minutes=1))
     def create_fact_plays_table_task() -> str:
-        """Load fact and dimension tables into the DuckDB database using DBT."""
+        """
+        Create fact_plays fact table using dbt.
+
+        Runs the dbt model to build the plays fact table, joining dimension
+        tables to create a star schema. Includes play_sk, artist_sk, song_sk,
+        user_sk, and play_count. Reads from staging Parquet files and dimension
+        tables in MinIO.
+
+        Returns:
+            Bash command string to run the fact_plays dbt model.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Uses DuckDB to query Parquet files directly from MinIO.
+            Depends on dimension tables being created first.
+        """
         return f'dbt run --select fact_plays {dbt_part_command}'
 
     @task.bash(task_id='test_data_quality', retries=3, retry_delay=timedelta(minutes=1))
     def test_data_quality_task() -> str:
-        """Run data quality tests using DBT."""
+        """
+        Run dbt data quality tests on all models.
+
+        Executes all dbt tests defined in the project, validating:
+        - Uniqueness constraints (primary keys)
+        - Referential integrity (foreign keys)
+        - Not-null constraints
+        - Accepted values for categorical fields
+        - Custom business rule tests
+
+        Returns:
+            Bash command string to run all dbt tests.
+
+        Raises:
+            Exception: If any data quality tests fail after 3 retries.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Tests are defined in dbt schema.yml files.
+        """
         return f'dbt test {dbt_part_command}'
 
     @task.bash(task_id='create_dbt_docs', retries=3, retry_delay=timedelta(minutes=1))
     def create_dbt_docs_task() -> str:
-        """Run data quality tests using DBT."""
+        """
+        Generate dbt documentation with data lineage and catalog.
+
+        Creates comprehensive project documentation including:
+        - Model descriptions and column definitions
+        - Data lineage DAGs showing dependencies
+        - Test results and coverage
+        - Source and model relationships
+        - Searchable data catalog
+
+        Returns:
+            Bash command string to generate dbt documentation.
+
+        Note:
+            Retries up to 3 times with 1-minute delay on failure.
+            Documentation can be viewed by running 'dbt docs serve'.
+            Outputs to target/ directory in dbt project.
+        """
         return f'dbt docs generate {dbt_part_command}'
 
     chain(
@@ -297,88 +482,6 @@ def million_song_dag():
         test_data_quality_task(),
         create_dbt_docs_task(),
     )
-
-    # @task(task_id='load_data_to_database')
-    # def load_data_to_database_task():
-    #     """Load data from S3 to DuckDB database."""
-    #
-    #     logger.info('Starting task for loading data into the database...')
-    #
-    #     client = create_client()
-    #
-    #     # Create a database connection
-    #     # conn = create_connection_with_database(database_path)
-    #
-    #     # Check if the connection was established successfully
-    #     if conn is None:
-    #         logger.error('Failed to create a connection to the database. Exiting...')
-    #         return
-    #
-    #     # Placeholder for actual load logic
-    #     # This would typically involve calling functions from load.py
-    #     # to process files from the raw bucket and load them into DuckDB.
-    #
-    #     logger.info('Task for loading data into the database completed!')
-
-    # @task.bash(task_id='transform_task')
-    # def transform_task(command: str) -> str:
-    #     return f'{command}'
-    #
-    # @task(task_id='log_metrics')
-    # def log_metrics(metrics_to_log: dict):
-    #     context = get_current_context()
-    #     dag_run_id = context['run_id']
-    #
-    #     # We'll use Airflow Connections for this in a real setup
-    #     # For simplicity, we hardcode here.
-    #     conn = psycopg2.connect(
-    #         host=POSTGRES_HOST,
-    #         dbname=GRAFANA_DB,
-    #         user=GRAFANA_USER,
-    #         password=GRAFANA_PASSWORD
-    #     )
-    #     cur = conn.cursor()
-    #
-    #     for task_id, metrics in metrics_to_log.items():
-    #         for metric_name, metric_value in metrics.items():
-    #             sql = """
-    #                 INSERT INTO pipeline_metrics (dag_run_id, task_id, metric_name, metric_value)
-    #                 VALUES (%s, %s, %s, %s);
-    #             """
-    #             cur.execute(sql, (dag_run_id, task_id, metric_name, str(metric_value)))
-    #
-    #     conn.commit()
-    #     cur.close()
-    #     conn.close()
-
-    #
-    # create_bucket_instance = create_buckets()
-    #
-    # extract_task_instance = extract_task(RAW_DATA_DIR, DATASETS_TO_DOWNLOAD)
-    #
-    # # Crucially, capture the output of load_task into a variable.
-    # # This variable (`load_metrics_result`) is an XComArg, a placeholder for the future result.
-    # load_metrics_result = load_task(
-    #     DATABASE_PATH, RAW_DATA_DIR, H5_DATASETS_TO_PROCESS, LANDING_SCHEMA_NAME,
-    #     DEFAULT_DECODING, USER_DATA_TABLE_NAME, USER_DATA_COLUMNS
-    # )
-    #
-    # transform_task_instance = transform_task(DBT_COMMAND)
-    #
-    # # Pass the result from load_task directly into log_metrics.
-    # # Airflow automatically handles passing the data via XComs.
-    # # We put it in a dictionary as expected by the log_metrics function.
-    # log_metrics_instance = log_metrics(
-    #     metrics_to_log={'load_task': load_metrics_result}
-    # )
-    #
-    # # 2. Define the execution order using the variables.
-    # #    The bit-shift operators (>>) are a clean way to set dependencies.
-    # create_bucket_instance >> extract_task_instance >> load_metrics_result
-    #
-    # # After load_task finishes, BOTH log_metrics and transform_task can run.
-    # # We define this "fan-out" dependency like this:
-    # load_metrics_result >> [log_metrics_instance, transform_task_instance]
 
 
 million_song_dag()

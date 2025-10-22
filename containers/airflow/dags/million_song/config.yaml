@@ -1,0 +1,119 @@
+# Million Song Dataset - Configuration File
+# This file allows easy configuration management for different environments
+
+# Application Information
+app:
+  name: "million_song"
+  version: "1.0.0"
+  environment: "production"  # Options: development, staging, production
+
+# MinIO/S3 Configuration
+# Note: Credentials should be set via environment variables for security
+# MINIO_LOGIN, MINIO_PASSWORD, MINIO_ENDPOINT
+minio:
+  bucket_prefix: "million-song-bucket"
+  # Connection settings
+  timeout: 30  # seconds
+  max_retries: 3
+  
+# Bucket Configuration
+buckets:
+  raw: "million-song-bucket-raw"
+  staging: "million-song-bucket-staging"
+
+# Database Configuration
+database:
+  filename: "million_song.db"
+  schema: "staging"
+  
+# Dataset URLs
+datasets:
+  song_dataset:
+    url: "http://labrosa.ee.columbia.edu/~dpwe/tmp/millionsongsubset.tar.gz"
+    type: "tar.gz"
+  user_dataset:
+    url: "http://labrosa.ee.columbia.edu/~dpwe/tmp/train_triplets.txt.zip"
+    type: "zip"
+
+# HDF5 Processing Configuration
+h5_processing:
+  datasets_to_extract:
+    - "/analysis/songs"
+    - "/metadata/songs"
+    - "/musicbrainz/songs"
+  encoding: "utf-8"
+
+# User Data Configuration
+user_data:
+  table_name: "metadata_users"
+  columns:
+    - "user_id"
+    - "song_id"
+    - "play_count"
+  chunk_size: 1000000  # rows per chunk for processing large files
+
+# DBT Configuration
+dbt:
+  profile: "million_song"
+  threads: 4
+  models:
+    - "dim_artists"
+    - "dim_songs"
+    - "dim_users"
+    - "fact_plays"
+
+# Processing Configuration
+processing:
+  # Number of rows to process in each chunk for large files
+  chunk_size: 1000000
+  
+  # Default encoding for text files
+  default_encoding: "utf-8"
+  
+  # Download settings
+  download:
+    chunk_size: 8192  # bytes
+    timeout: 30  # seconds
+    retries: 3
+    
+  # Parquet settings
+  parquet:
+    engine: "pyarrow"
+    compression: "snappy"
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  include_timestamp: true
+  
+  # Performance logging
+  log_performance: true
+  log_slow_operations: true
+  slow_operation_threshold: 5.0  # seconds
+
+# Airflow DAG Configuration
+airflow:
+  dag_id: "million_song_dag"
+  schedule: "@once"
+  catchup: false
+  max_active_runs: 1
+  tags:
+    - "million-song"
+    - "lakehouse"
+    - "elt"
+    - "minio"
+    - "duckdb"
+    - "dbt"
+    - "parquet"
+  
+  # Task retry configuration
+  retries: 3
+  retry_delay: 60  # seconds
+
+# Feature Flags
+features:
+  enable_async_s3: false  # Enable async S3 operations for better performance
+  enable_parallel_processing: false  # Process multiple files in parallel
+  enable_data_validation: true  # Validate data before processing
+  enable_performance_logging: true  # Log performance metrics

@@ -1,22 +1,66 @@
 # --- Imports ---
 import logging
-import os
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+from typing import TYPE_CHECKING, Generator
 
 import boto3
 from botocore.exceptions import ClientError
 
-# --- Object Storage Configuration ---
-MINIO_LOGIN = os.getenv('MINIO_LOGIN')
-MINIO_PASSWORD = os.getenv('MINIO_PASSWORD')
-MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT')
+from exceptions import S3OperationError, ConfigurationError
+
+if TYPE_CHECKING:
+    from type_hints import S3Client
+
+# Import configuration from config module
+current_dir = Path(__file__).parent.parent
+if str(current_dir) not in sys.path:
+    sys.path.append(str(current_dir))
+
+from config import MINIO_LOGIN, MINIO_PASSWORD, MINIO_ENDPOINT
 
 logger = logging.getLogger(__name__)
 
 
-def create_client() -> boto3.client:
+@contextmanager
+def s3_client_context() -> Generator['S3Client', None, None]:
     """
-    Initializes and returns a boto3 S3 client configured.
-    :return: Configured boto3 S3 client.
+    Context manager for S3 client with automatic resource cleanup.
+    
+    Yields:
+        Configured boto3 S3 client instance.
+        
+    Example:
+        >>> with s3_client_context() as client:
+        ...     client.list_buckets()
+    """
+    client = create_client()
+    try:
+        yield client
+    finally:
+        # Boto3 clients don't need explicit cleanup, but this pattern
+        # allows for future enhancements like connection pooling
+        pass
+
+
+def create_client() -> 'S3Client':
+    """
+    Initialize and return a boto3 S3 client for MinIO/AWS S3.
+
+    Configures the client using environment variables for endpoint URL,
+    access key, and secret key. Compatible with both MinIO and AWS S3.
+
+    Returns:
+        Configured boto3 S3 client instance.
+
+    Raises:
+        ClientError: If there's an error initializing the client.
+        Exception: For any unexpected errors during initialization.
+
+    Example:
+        >>> client = create_client()
+        >>> response = client.list_buckets()
     """
     try:
         client = boto3.client(
@@ -27,19 +71,30 @@ def create_client() -> boto3.client:
         )
         return client
     except ClientError as e:
-        logger.error(f'Error initializing client: {e}')
-        raise
+        raise S3OperationError('Error initializing S3 client') from e
     except Exception as e:
-        logger.error(f'An unexpected error occurred: {e}')
-        raise
+        raise ConfigurationError('Failed to create S3 client - check MinIO configuration') from e
 
 
-def create_bucket(client: boto3.client, bucket_name: str) -> None:
+def create_bucket(client: 'S3Client', bucket_name: str) -> None:
     """
-    Create a bucket in the object storage.
-    :param client: The boto3 S3 client.
-    :param bucket_name: The name of the bucket to create.
-    :return: None.
+    Create a new S3 bucket with public-read ACL.
+
+    Creates a bucket in the object storage if it doesn't already exist.
+    Silently succeeds if the bucket already exists and is owned by you.
+
+    Args:
+        client: The boto3 S3 client instance.
+        bucket_name: The name of the bucket to create.
+
+    Raises:
+        ClientError: If bucket creation fails for reasons other than
+            the bucket already existing.
+        Exception: For any unexpected errors during bucket creation.
+
+    Example:
+        >>> client = create_client()
+        >>> create_bucket(client, 'my-data-bucket')
     """
     try:
         client.create_bucket(
@@ -51,22 +106,39 @@ def create_bucket(client: boto3.client, bucket_name: str) -> None:
         if e.response['Error']['Code'] == 'BucketAlreadyOwnedByYou':
             logger.info(f'Bucket "{bucket_name}" already exists...')
         else:
-            logger.error(f'Error while creating bucket: {e}')
-            raise
+            raise S3OperationError(
+                f'Error creating bucket',
+                bucket=bucket_name
+            ) from e
     except Exception as e:
-        logger.error(f'An unexpected error occurred: {e}')
-        raise
+        raise S3OperationError(f'Unexpected error creating bucket', bucket=bucket_name) from e
 
 
-def upload_file_to_bucket(client: boto3.client, bucket_name: str, file_path, object_path: str) -> None:
+def upload_file_to_bucket(client: 'S3Client', bucket_name: str, file_path: str, object_path: str) -> None:
     """
-    Upload a file to the specified bucket in the object storage.
-    If the object already exists, the upload is skipped.
-    :param client: The boto3 S3 client.
-    :param bucket_name: The name of the bucket to upload the file to.
-    :param file_path: The local path of the file to upload.
-    :param object_path: The desired S3 object key (path in the bucket).
-    :return: None.
+    Upload a file to an S3 bucket if it doesn't already exist.
+
+    Checks if an object already exists at the specified key before uploading.
+    If the object exists, the upload is skipped to avoid overwriting data.
+
+    Args:
+        client: The boto3 S3 client instance.
+        bucket_name: The name of the target bucket.
+        file_path: The local path of the file to upload.
+        object_path: The desired S3 object key (path within the bucket).
+
+    Raises:
+        ClientError: If upload fails or error checking object existence.
+        Exception: For any unexpected errors during the upload process.
+
+    Example:
+        >>> client = create_client()
+        >>> upload_file_to_bucket(
+        ...     client,
+        ...     'my-bucket',
+        ...     '/tmp/data.csv',
+        ...     'data/raw/data.csv'
+        ... )
     """
     try:
         # The 'head_object' method raises an exception if the object doesn't exist
@@ -88,13 +160,30 @@ def upload_file_to_bucket(client: boto3.client, bucket_name: str, file_path, obj
         raise
 
 
-def count_files_in_bucket(client: boto3.client, bucket_name: str, path: str) -> int:
+def count_files_in_bucket(client: 'S3Client', bucket_name: str, path: str) -> int:
     """
-    Count objects in `bucket_name` under the given `file_path` prefix.
-    :param client: The boto3 S3 client.
-    :param bucket_name: The name of the bucket to count objects in.
-    :param path: The prefix (folder path) to count objects under.
-    :return: The count of objects under the specified prefix.
+    Count objects in an S3 bucket under a specified prefix.
+
+    Uses pagination to count all objects matching the prefix, handling
+    buckets with any number of objects efficiently.
+
+    Args:
+        client: The boto3 S3 client instance.
+        bucket_name: The name of the bucket to count objects in.
+        path: The prefix (folder path) to count objects under. Automatically
+            normalized to end with '/' for proper prefix matching.
+
+    Returns:
+        The total count of objects under the specified prefix.
+
+    Raises:
+        ClientError: If there's an error listing objects in the bucket.
+        Exception: For any unexpected errors during counting.
+
+    Example:
+        >>> client = create_client()
+        >>> count = count_files_in_bucket(client, 'my-bucket', 'data/raw/')
+        >>> print(f'Found {count} files')
     """
     prefix = path or ''
 
@@ -125,12 +214,30 @@ def count_files_in_bucket(client: boto3.client, bucket_name: str, path: str) -> 
         raise
 
 
-def find_files_in_bucket(client: boto3.client, bucket_name: str) -> tuple[list, list]:
+def find_files_in_bucket(client: 'S3Client', bucket_name: str) -> tuple[list[str], list[str]]:
     """
-    Searches for all .h5 and .txt files in the given S3 bucket using boto3.
-    :param client: The boto3 S3 client.
-    :param bucket_name: The name of the bucket to search files in.
-    :return: A tuple containing two lists: one with .h5 file keys and another with .txt file keys.
+    Search for all .h5 and .txt files in an S3 bucket.
+
+    Uses pagination to efficiently search through buckets of any size,
+    categorizing files by extension into song files (.h5) and user files (.txt).
+
+    Args:
+        client: The boto3 S3 client instance.
+        bucket_name: The name of the bucket to search.
+
+    Returns:
+        A tuple containing two lists:
+            - First list: S3 object keys for all .h5 files
+            - Second list: S3 object keys for all .txt files
+
+    Raises:
+        ClientError: If there's an error listing objects in the bucket.
+        Exception: For any unexpected errors during search.
+
+    Example:
+        >>> client = create_client()
+        >>> h5_files, txt_files = find_files_in_bucket(client, 'my-bucket')
+        >>> print(f'Found {len(h5_files)} song files and {len(txt_files)} user files')
     """
 
     logger.info(f"Searching for files in bucket '{bucket_name}' using boto3 paginator...")

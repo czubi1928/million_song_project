@@ -1,0 +1,275 @@
+name: Million Song Pipeline CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'containers/airflow/dags/million_song/**'
+      - 'dbt/**'
+      - 'docker-compose.yaml'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: '3.10'
+  POETRY_VERSION: '1.7.1'
+
+jobs:
+  lint-and-format:
+    name: Code Quality Checks
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 black isort mypy
+        pip install -r containers/airflow/dags/million_song/requirements.txt
+        pip install -r containers/airflow/dags/million_song/requirements-dev.txt
+        
+    - name: Run Flake8
+      run: |
+        flake8 containers/airflow/dags/million_song \
+          --max-line-length=120 \
+          --extend-ignore=E203,W503 \
+          --exclude=__pycache__,.venv,.git
+          
+    - name: Check Black formatting
+      run: |
+        black containers/airflow/dags/million_song --check --line-length=120
+        
+    - name: Check import sorting
+      run: |
+        isort containers/airflow/dags/million_song --check-only --profile=black
+        
+    - name: Run mypy type checking
+      run: |
+        mypy containers/airflow/dags/million_song \
+          --ignore-missing-imports \
+          --no-strict-optional
+
+  test:
+    name: Unit & Integration Tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+        
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r containers/airflow/dags/million_song/requirements.txt
+        pip install -r containers/airflow/dags/million_song/requirements-test.txt
+        
+    - name: Run unit tests
+      run: |
+        cd containers/airflow/dags/million_song
+        pytest tests/ -v \
+          --cov=. \
+          --cov-report=xml \
+          --cov-report=term-missing \
+          --ignore=tests/test_integration.py
+          
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./containers/airflow/dags/million_song/coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+
+  integration-test:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    
+    services:
+      minio:
+        image: minio/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+        ports:
+          - 9000:9000
+          - 9001:9001
+        options: >-
+          --health-cmd "curl -f http://localhost:9000/minio/health/live || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+          
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r containers/airflow/dags/million_song/requirements.txt
+        pip install -r containers/airflow/dags/million_song/requirements-test.txt
+        
+    - name: Wait for MinIO
+      run: |
+        timeout 30 bash -c 'until curl -f http://localhost:9000/minio/health/live; do sleep 2; done'
+        
+    - name: Run integration tests
+      env:
+        MINIO_ENDPOINT: http://localhost:9000
+        MINIO_LOGIN: minioadmin
+        MINIO_PASSWORD: minioadmin
+      run: |
+        cd containers/airflow/dags/million_song
+        pytest tests/test_integration.py -v -s
+
+  validate-dag:
+    name: Validate Airflow DAG
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        cache: 'pip'
+        
+    - name: Install Airflow and dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install apache-airflow==2.7.3
+        pip install -r containers/airflow/dags/million_song/requirements.txt
+        
+    - name: Validate DAG structure
+      run: |
+        cd containers/airflow/dags/million_song
+        python -c "from million_song_dag import dag; print(f'DAG {dag.dag_id} loaded successfully')"
+        
+    - name: Run DAG validation tests
+      run: |
+        cd containers/airflow/dags/million_song
+        pytest tests/test_dag_validation.py -v
+
+  docker-build:
+    name: Validate Docker Build
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
+    - name: Validate docker-compose
+      run: |
+        docker-compose config
+        
+    - name: Build services (no cache)
+      run: |
+        docker-compose build --no-cache airflow-webserver
+        
+    - name: Check image sizes
+      run: |
+        docker images | grep million_song
+
+  dbt-test:
+    name: dbt Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+        
+    - name: Install dbt
+      run: |
+        python -m pip install --upgrade pip
+        pip install dbt-duckdb
+        
+    - name: Run dbt debug
+      run: |
+        cd dbt
+        dbt debug
+        
+    - name: Compile dbt models
+      run: |
+        cd dbt
+        dbt compile
+        
+    - name: Parse dbt project
+      run: |
+        cd dbt
+        dbt parse
+
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: 'containers/airflow/dags/million_song'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: Upload Trivy results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  summary:
+    name: CI Summary
+    runs-on: ubuntu-latest
+    needs: [lint-and-format, test, integration-test, validate-dag, docker-build, dbt-test]
+    if: always()
+    
+    steps:
+    - name: Check all jobs
+      run: |
+        echo "Lint and Format: ${{ needs.lint-and-format.result }}"
+        echo "Unit Tests: ${{ needs.test.result }}"
+        echo "Integration Tests: ${{ needs.integration-test.result }}"
+        echo "DAG Validation: ${{ needs.validate-dag.result }}"
+        echo "Docker Build: ${{ needs.docker-build.result }}"
+        echo "dbt Tests: ${{ needs.dbt-test.result }}"
+        
+    - name: Fail if any job failed
+      if: contains(needs.*.result, 'failure')
+      run: exit 1
