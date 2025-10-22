@@ -4,10 +4,10 @@ from pathlib import Path
 from typing import Any, Optional
 
 try:
+    import duckdb
     from fastapi import FastAPI, HTTPException, Query
     from fastapi.responses import JSONResponse
     from pydantic import BaseModel, Field
-    import duckdb
     FASTAPI_AVAILABLE = True
 except ImportError:
     FASTAPI_AVAILABLE = False

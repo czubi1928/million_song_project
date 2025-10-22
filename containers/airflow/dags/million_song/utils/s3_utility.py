@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Generator
 import boto3
 from botocore.exceptions import ClientError
 
-from exceptions import S3OperationError, ConfigurationError
+from exceptions import ConfigurationError, S3OperationError
 
 if TYPE_CHECKING:
     from type_hints import S3Client
@@ -18,7 +18,7 @@ current_dir = Path(__file__).parent.parent
 if str(current_dir) not in sys.path:
     sys.path.append(str(current_dir))
 
-from config import MINIO_LOGIN, MINIO_PASSWORD, MINIO_ENDPOINT
+from config import MINIO_ENDPOINT, MINIO_LOGIN, MINIO_PASSWORD
 
 logger = logging.getLogger(__name__)
 

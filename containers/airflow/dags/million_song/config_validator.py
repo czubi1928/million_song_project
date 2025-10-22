@@ -181,7 +181,7 @@ class AppConfig:
             ConfigurationError: If configuration is invalid.
         """
         from enums import DatasetType
-        
+
         # Get current file location
         current_file = Path(__file__).parent.resolve()
         

@@ -151,8 +151,9 @@ class MemoryProfiler:
             Dictionary with memory metrics in MB.
         """
         try:
-            import psutil
             import os
+
+            import psutil
             
             process = psutil.Process(os.getpid())
             mem_info = process.memory_info()
