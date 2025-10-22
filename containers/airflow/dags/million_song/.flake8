@@ -1,0 +1,30 @@
+[flake8]
+# Flake8 configuration
+max-line-length = 120
+extend-ignore = E203, E501, W503, E402
+exclude =
+    .git,
+    __pycache__,
+    docs,
+    build,
+    dist,
+    venv,
+    .venv,
+    .tox,
+    *.egg-info,
+    .pytest_cache,
+    .mypy_cache
+
+# Complexity
+max-complexity = 15
+
+# Per-file ignores
+per-file-ignores =
+    __init__.py:F401
+    tests/*:F401,F811
+
+# Error codes
+# E203: whitespace before ':'
+# E501: line too long
+# W503: line break before binary operator
+# E402: module level import not at top of file
