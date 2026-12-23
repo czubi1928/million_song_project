@@ -26,7 +26,7 @@ Be respectful and inclusive. We value all contributions.
 ### Pull Requests
 
 1. **Fork** the repository
-2. **Create branch** from `develop`:
+2. **Create branch** from `master`:
    ```bash
    git checkout -b feature/your-feature-name
    ```
@@ -39,9 +39,7 @@ Be respectful and inclusive. We value all contributions.
 
 4. **Test** your changes:
    ```bash
-   make test
-   make lint
-   make typecheck
+   make check
    ```
 
 5. **Commit** with clear messages:
@@ -115,7 +113,6 @@ def process_data(data: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
 ## Testing Guidelines
 
 - Write tests for new features
-- Maintain >80% code coverage
 - Use pytest fixtures for common setup
 - Name tests descriptively: `test_function_name_condition_expected`
 
@@ -135,17 +132,8 @@ def test_process_data_with_high_threshold_filters_correctly():
 - Update CHANGELOG.md
 - Consider adding examples
 
-## Release Process
-
-1. Update version in `pyproject.toml`
-2. Update CHANGELOG.md
-3. Create release tag
-4. GitHub Actions will handle the rest
-
 ## Questions?
 
 - Open an issue for questions
-- Tag with `question` label
-- We'll respond within 48 hours
 
 Thank you for contributing! 🎉

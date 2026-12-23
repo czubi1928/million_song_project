@@ -1,124 +1,41 @@
-# Testing Guide
+# Tests
 
-## Overview
+| File | What it checks | Needs |
+|---|---|---|
+| `test_enums.py`, `test_exceptions.py`, `test_logging_utils.py`, `test_yaml_config.py` | Helper classes | - |
+| `test_dag_validation.py` | The DAG loads, its tasks and their order, the schedule, and every dbt command | Airflow |
+| `test_integration.py` | The extract and transform tasks of the DAG, including reruns after a failure | Airflow, MinIO |
 
-This directory contains unit tests for the Million Song project using pytest.
+There are no separate unit tests for `extract.py`, `transform.py` and `utils/s3_utility.py`. The integration tests cover
+them.
 
-## Setup
+`sample_data.py` builds small archives with the same layout as the original downloads. The integration tests and the
+full pipeline run in CI use them.
 
-1. Install test dependencies:
+## Running the tests
+
+Run these commands in `containers/airflow/dags/million_song`:
+
 ```bash
-pip install -r requirements-test.txt
+pip install -r requirements.txt -r requirements-test.txt
+
+# Everything that needs no services
+pytest tests/ --ignore=tests/test_integration.py
+
+# Integration tests, with MinIO from docker-compose.yaml
+docker compose -f ../../../../docker-compose.yaml up -d --build minio
+set -a; source ../../../../.env; set +a
+export MINIO_ENDPOINT=http://localhost:9000
+pytest tests/test_integration.py
 ```
 
-2. Ensure PyYAML is installed (required for YAML config):
+## Coverage
+
+With all tests, 43% of the package is covered (December 2026). The files used by the DAG are between 71% and 100%,
+apart from `type_hints.py`, which only contains type declarations. The total is low because the helper modules that the
+DAG does not use are mostly untested. To measure it again:
+
 ```bash
-pip install PyYAML
+pytest tests/
+coverage report --omit='tests/*'
 ```
-
-## Running Tests
-
-### Run all tests:
-```bash
-pytest
-```
-
-### Run with coverage:
-```bash
-pytest --cov=. --cov-report=html
-```
-
-### Run specific test files:
-```bash
-pytest tests/test_enums.py
-pytest tests/test_exceptions.py
-```
-
-### Run tests by marker:
-```bash
-# Run only unit tests
-pytest -m unit
-
-# Run only integration tests
-pytest -m integration
-
-# Skip slow tests
-pytest -m "not slow"
-```
-
-## Test Structure
-
-```
-tests/
-├── __init__.py              # Package marker
-├── conftest.py              # Shared fixtures
-├── test_enums.py            # Tests for enumerations
-├── test_exceptions.py       # Tests for custom exceptions
-├── test_yaml_config.py      # Tests for YAML configuration
-└── test_logging_utils.py    # Tests for logging utilities
-```
-
-## Writing Tests
-
-### Example Test:
-```python
-import pytest
-from exceptions import ConfigurationError
-
-def test_configuration_error():
-    """Test ConfigurationError exception."""
-    with pytest.raises(ConfigurationError):
-        raise ConfigurationError("Missing config")
-```
-
-### Using Fixtures:
-```python
-def test_with_mock_s3(mock_s3_client):
-    """Test using mock S3 client."""
-    result = mock_s3_client.list_buckets()
-    assert result is not None
-```
-
-## Coverage Reports
-
-After running tests with coverage, view the HTML report:
-```bash
-open htmlcov/index.html  # macOS/Linux
-start htmlcov/index.html  # Windows
-```
-
-## Continuous Integration
-
-Tests are designed to run in CI/CD pipelines. Example GitHub Actions workflow:
-
-```yaml
-name: Tests
-on: [push, pull_request]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
-        with:
-          python-version: '3.10'
-      - run: pip install -r requirements-test.txt
-      - run: pytest
-```
-
-## Test Markers
-
-- `@pytest.mark.unit` - Unit tests (fast, no external dependencies)
-- `@pytest.mark.integration` - Integration tests (may require services)
-- `@pytest.mark.slow` - Slow tests (can be skipped for quick runs)
-- `@pytest.mark.s3` - Tests requiring S3/MinIO
-- `@pytest.mark.db` - Tests requiring database
-
-## Best Practices
-
-1. **Isolation**: Each test should be independent
-2. **Mocking**: Use mocks for external services (S3, databases)
-3. **Fixtures**: Use pytest fixtures for common setup
-4. **Naming**: Test names should describe what they test
-5. **Assertions**: Use clear assertion messages
-6. **Coverage**: Aim for >80% code coverage

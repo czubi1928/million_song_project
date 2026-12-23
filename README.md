@@ -2,7 +2,7 @@
 
 ![dashboard_preview](/assets/images/dashboard_preview.jpg)
 
-A production-ready data engineering project that builds an end-to-end analytics pipeline for music streaming data. This
+A data engineering project that builds an end-to-end analytics pipeline for music streaming data. This
 project demonstrates modern data engineering practices by orchestrating ELT workflows with Apache Airflow, transforming
 data with dbt, storing artifacts in MinIO (S3-compatible storage), and visualizing insights through Apache Superset.
 Transformed data from the bucket is loaded into DuckDB, where dimensional and fact tables are created for analytical
@@ -20,6 +20,7 @@ queries. Built as a comprehensive portfolio piece showcasing real-world data pla
 - [Architecture](#-architecture)
 - [Data Warehouse Design](#-data-warehouse-design)
 - [Setup Instructions](#-setup-instructions)
+- [Testing and CI](#-testing-and-ci)
 - [Troubleshooting](#-troubleshooting)
 - [Analytical Use Cases](#-analytical-use-cases)
 - [Challenges & Solutions](#-challenges--solutions)
@@ -138,18 +139,17 @@ airflow-scheduler, airflow-dag-processor, airflow-worker, and airflow-triggerer 
 **Data Quality & Testing:** Implementing dbt tests for data quality checks showed me how to build reliable pipelines. I
 wrote tests that verify uniqueness and non-null constraints on surrogate keys, referential integrity between fact and
 dimension tables, and business rule validations (e.g., mode must be "Major" or "Minor", key must be one of the 12
-musical notes). The schema.yml file defines 27 data quality tests that run automatically during each dbt execution,
-catching data issues early in the pipeline.
+musical notes). The schema.yml file defines 24 data quality tests. The DAG runs them after it has built the tables.
 
 ### Technical Skills Developed
 
-- **SQL Expertise:** Complex joins, CTEs, window functions, CASE statements for data transformation, aggregations with
+- **SQL Expertise:** Joins, CTEs, CASE statements for data transformation, aggregations with
   MIN/MAX/NULLIF for handling data quality issues
 - **Python Programming:** Object-oriented design, file I/O with h5py for HDF5 parsing, S3/MinIO client operations with
   boto3, error handling, and structured logging
 - **Data Transformation:** Column type casting, NULLIF for empty string handling, CASE statements for code-to-text
   conversion, and data deduplication strategies using GROUP BY with aggregations
-- **System Design:** Microservices architecture with nine services, service dependencies managed through
+- **System Design:** Architecture with eleven services, service dependencies managed through
   docker-compose health checks and `depends_on` clauses
 - **OLAP Databases:** Understanding columnar storage, vectorized execution, and direct Parquet file querying with
   DuckDB's `read_parquet()` function
@@ -167,7 +167,7 @@ presentation.
 ┌─────────────────┐         ┌──────────────────┐         ┌─────────────────┐
 │  Raw Data       │         │   Apache Airflow │         │      MinIO      │
 │  (HDF5 Files)   │────────▶│   ETL Pipeline   │────────▶│  Parquet Files  │
-│  (CSV Files)    │         │  (CeleryExecutor)│         │  (Data Lake)    │
+│  (TXT Files)    │         │  (CeleryExecutor)│         │  (Data Lake)    │
 └─────────────────┘         └──────────────────┘         └─────────────────┘
                                      │                             │
                                      │                             ▼
@@ -306,7 +306,40 @@ Star schema centered on song play events with dimensions for songs, artists, and
       data quality test results
 
 5. **Trigger the pipeline**
-   Trigger should activate automatically. If not, navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
+   The `million_song_dag` DAG starts by itself. It downloads 2.5 GB of data on the first run. To run it again, trigger it
+   in the Airflow UI
+
+### Trying it with a small sample
+
+Set `SONG_DATASET_URL` and `USER_DATASET_URL` before `docker-compose up` to use other archives with the same layout.
+`python containers/airflow/dags/million_song/tests/sample_data.py <folder>` creates two small ones (it needs `h5py` and
+`numpy`). The "Full Pipeline from a Fresh Clone" job in `.github/workflows/ci.yml` shows how to serve them.
+
+### MinIO version
+
+MinIO no longer publishes free container images, and its repository is archived. This project therefore builds
+its own image from the last community release with downloads on GitHub, `RELEASE.2025-09-07T16-13-09Z`. The build checks
+the SHA-256 checksum and MinIO's signature (see `containers/minio/Dockerfile`).
+
+This version is pinned and gets no further updates or security fixes. That is acceptable for a local demo, but a real
+deployment would need a maintained S3-compatible storage.
+
+---
+
+## 🧪 Testing and CI
+
+GitHub Actions runs `.github/workflows/ci.yml` on pushes to `master` that change code or configuration, and on pull
+requests:
+
+- **Code quality:** Flake8, black, isort and mypy
+- **Python tests:** unit tests on Python 3.10-3.12, DAG validation, and integration tests against MinIO
+- **dbt:** connection check, compile and parse
+- **Full pipeline from a fresh clone:** starts all services with `.env.example`, waits until the DAG has finished on a
+  small sample dataset, and checks the warehouse tables, the Superset charts and the dbt docs
+- **Security:** Trivy scan of the pipeline code
+
+The [test documentation](containers/airflow/dags/million_song/tests/README.md) explains how to run the tests and gives
+the measured coverage.
 
 ---
 
@@ -357,8 +390,8 @@ Manually trigger downstream dbt tasks from the Airflow UI:
 1. Navigate to **Airflow UI** (http://localhost:8080)
 2. Open the `million_song_dag` DAG
 3. Click on **Graph** view to see all tasks
-4. Locate the failed task(s) - typically dimension table creation tasks (`run_dbt_dim_artists`, `run_dbt_dim_songs`,
-   `run_dbt_dim_users` etc.)
+4. Locate the failed task(s) - typically dimension table creation tasks (`create_dim_artists_table`,
+   `create_dim_songs_table`, `create_dim_users_table`)
 5. Click on the failed task(s) and select **Clear** → **Clear task instance**
 6. The task will automatically retry and downstream tasks (fact table creation, tests) will execute
 
@@ -370,14 +403,14 @@ The data warehouse enables analysts to answer complex business questions:
 
 1. **Popularity Analysis:** Which songs and artists have the highest play counts globally?
 2. **User Behavior:** Identify power users vs casual listeners based on play frequency
-3. **Temporal Trends:** Track song popularity changes year-over-year
+3. **Release Years:** Compare play counts of songs by the year they were released
 4. **Musical Characteristics:** Correlate song attributes (tempo, key, loudness) with popularity
 5. **Geographic Insights:** Analyze artist distribution and popularity by location
 6. **Song Discovery:** Find users who explore diverse music vs repeat the same tracks
-7. **Artist Growth:** Measure artist popularity trends over time
-8. **Duration Patterns:** Relationship between song length and play counts
-9. **Genre Analysis:** Common musical keys/modes for artists from specific cities
-10. **User Retention:** First/last play dates to calculate user lifecycle metrics
+7. **Duration Patterns:** Relationship between song length and play counts
+8. **Musical Style by Place:** Common musical keys/modes for artists from specific cities
+
+The source data has play counts but no play dates, so questions about changes over time cannot be answered with it.
 
 ---
 
@@ -388,7 +421,7 @@ The data warehouse enables analysts to answer complex business questions:
 **Problem:** The Million Song Dataset uses HDF5, a hierarchical scientific data format not natively supported by most
 ETL tools. Each file contains nested groups and datasets requiring specialized parsing.
 
-**Solution:** Implemented Python scripts using the `h5py` library to recursively navigate HDF5 file structure, extract
+**Solution:** Implemented Python scripts using the `h5py` library to read the song datasets from each HDF5 file, extract
 relevant attributes, and convert to tabular format (Pandas DataFrames) before loading to MinIO (S3) bucket. Created
 reusable
 parsing functions to handle the 10,000 files efficiently.
@@ -413,9 +446,7 @@ out-of-memory errors, and slow query execution. Initial Docker Desktop default s
 insufficient for running multiple data-intensive services concurrently.
 
 **Solution:** Increased Docker Desktop resource allocation to 8GB RAM and 4+ CPU cores through Docker Desktop settings.
-Implemented proper resource limits in docker-compose.yaml for each service to prevent resource contention. Added health
-checks and memory monitoring to proactively identify resource bottlenecks. This configuration change dramatically
-improved pipeline execution time and system stability.
+Added health checks to docker-compose.yaml, so that services start only when the ones they depend on are ready.
 
 ### Challenge 4: Airflow Configuration Complexity
 
@@ -431,7 +462,7 @@ variables for secrets, and created initialization scripts to set up required dir
 performance was suboptimal for large-scale aggregations and OLAP workloads.
 
 **Solution:** Migrated to DuckDB, an embedded analytical database optimized for OLAP queries with columnar storage and
-vectorized execution. This provided 10-100x faster query performance for analytical workloads while maintaining SQL
+vectorized execution, which suits these queries better while keeping SQL
 compatibility. DuckDB's ability to query Parquet files directly in MinIO enabled a lakehouse architecture pattern
 without data duplication.
 
