@@ -30,10 +30,12 @@ DATABASE_PATH: Path = DATA_DIR / DATABASE_FILENAME
 LANDING_SCHEMA_NAME: str = "staging"  # Schema for raw loaded data
 
 # --- Dataset Configuration ---
-# Datasets to download (name -> URL)
+# Datasets to download (name -> URL). The environment variables allow a small sample instead of the full archives
 DATASETS_TO_DOWNLOAD: dict[str, str] = {
-    DatasetType.SONG.value: "http://labrosa.ee.columbia.edu/~dpwe/tmp/millionsongsubset.tar.gz",
-    DatasetType.USER.value: "http://labrosa.ee.columbia.edu/~dpwe/tmp/train_triplets.txt.zip",
+    DatasetType.SONG.value: os.getenv("SONG_DATASET_URL")
+    or "http://labrosa.ee.columbia.edu/~dpwe/tmp/millionsongsubset.tar.gz",
+    DatasetType.USER.value: os.getenv("USER_DATASET_URL")
+    or "http://labrosa.ee.columbia.edu/~dpwe/tmp/train_triplets.txt.zip",
 }
 
 # Specific HDF5 datasets to process from the song archive
