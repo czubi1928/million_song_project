@@ -1,7 +1,7 @@
 import logging
 import shutil
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -108,6 +108,7 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
     # data are static historical snapshots. No new data arrives, so scheduled runs would
     # reprocess identical data without benefit. Production pipelines with live data would
     # use '@daily' or '@hourly' with incremental loading logic to process only new records.
+    start_date=datetime(2025, 1, 1, tzinfo=timezone.utc),  # Without it Airflow never schedules an "@once" DAG
     catchup=False,  # Prevents backfilling of historical runs
     dagrun_timeout=None,
     tags=["million-song", "lakehouse", "elt", "minio", "duckdb", "dbt", "parquet"],
