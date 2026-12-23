@@ -1,4 +1,4 @@
-.PHONY: help install install-dev test lint typecheck format clean docs run-tests coverage pre-commit
+.PHONY: help install install-dev test lint typecheck format clean run-tests coverage pre-commit
 
 # Default target
 .DEFAULT_GOAL := help
@@ -31,9 +31,9 @@ install-test: ## Install testing dependencies
 	pip install PyYAML
 	@echo "$(GREEN)✓ Testing dependencies installed$(NC)"
 
-test: ## Run all tests
+test: ## Run the tests that need no services
 	@echo "$(BLUE)Running tests...$(NC)"
-	pytest
+	pytest --ignore=tests/test_integration.py
 	@echo "$(GREEN)✓ Tests passed$(NC)"
 
 test-verbose: ## Run tests with verbose output
@@ -52,17 +52,14 @@ coverage: ## Run tests with coverage report
 	@echo "$(GREEN)✓ Coverage report generated in htmlcov/$(NC)"
 	@echo "$(YELLOW)Open htmlcov/index.html to view report$(NC)"
 
-lint: ## Run linters (flake8, pylint)
+lint: ## Run flake8 with the same rules as the CI
 	@echo "$(BLUE)Running linters...$(NC)"
-	@echo "$(YELLOW)Running flake8...$(NC)"
-	flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics || true
-	@echo "$(YELLOW)Running pylint...$(NC)"
-	pylint **/*.py --disable=all --enable=unused-import,undefined-variable || true
+	cd ../../../.. && flake8 containers/airflow/dags/million_song --max-line-length=120 --extend-ignore=E203,W503 --exclude=__pycache__,.venv,.git
 	@echo "$(GREEN)✓ Linting complete$(NC)"
 
 typecheck: ## Run type checking with mypy
 	@echo "$(BLUE)Running type checker...$(NC)"
-	mypy . --ignore-missing-imports --show-error-codes || true
+	cd ../../../.. && mypy containers/airflow/dags/million_song --ignore-missing-imports --no-strict-optional
 	@echo "$(GREEN)✓ Type checking complete$(NC)"
 
 format: ## Format code with black and isort
@@ -85,17 +82,12 @@ clean: ## Clean up generated files
 	@echo "$(BLUE)Cleaning up...$(NC)"
 	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev-null || true
+	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name "htmlcov" -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete 2>/dev/null || true
 	find . -type f -name ".coverage" -delete 2>/dev/null || true
 	@echo "$(GREEN)✓ Cleaned up generated files$(NC)"
-
-docs: ## Generate documentation
-	@echo "$(BLUE)Generating documentation...$(NC)"
-	cd docs && make html
-	@echo "$(GREEN)✓ Documentation generated in docs/_build/html/$(NC)"
 
 pre-commit-install: ## Install pre-commit hooks
 	@echo "$(BLUE)Installing pre-commit hooks...$(NC)"

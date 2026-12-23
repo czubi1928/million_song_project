@@ -57,10 +57,8 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/million-song"
-Documentation = "https://million-song.readthedocs.io"
-Repository = "https://github.com/yourusername/million-song"
-Issues = "https://github.com/yourusername/million-song/issues"
+Repository = "https://github.com/czubi1928/million_song_project"
+Issues = "https://github.com/czubi1928/million_song_project/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]

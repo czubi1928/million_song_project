@@ -1,52 +1,22 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [1.0.0] - 2025-10-21
+## Unreleased
 
 ### Added
-- Initial release of Million Song lakehouse ELT pipeline
-- Apache Airflow orchestration with TaskFlow API
-- MinIO (S3-compatible) storage integration
-- DuckDB analytics database
-- dbt data transformation models
-- Comprehensive type hints (Python 3.10+)
-- Custom exception hierarchy
-- Structured logging with correlation IDs
-- YAML configuration management
-- 43+ unit tests with pytest
-- Async S3 operations support
-- Pre-commit hooks for code quality
-- CI/CD pipeline with GitHub Actions
-- Comprehensive documentation
 
-### Features
-- Extract data from HDF5 and text files
-- Transform to Parquet format
-- Star schema with dimension and fact tables
-- Idempotent pipeline execution
-- Data quality testing with dbt
-- Auto-generated documentation
+- Integration tests against MinIO, DAG validation tests, and a full pipeline run on a sample dataset in CI
+- `SONG_DATASET_URL` and `USER_DATASET_URL` to use other sources for the archives
 
-### Developer Experience
-- Makefile for common tasks
-- Development environment setup scripts
-- Code formatting with black and isort
-- Type checking with mypy
-- Linting with flake8 and pylint
-- Test coverage reporting
+### Fixed
 
-## [Unreleased]
+- The DAG never started by itself because it had no start date
+- A rerun after an interrupted extract or transform task left data missing
+- Upload errors other than a missing object were ignored
 
-### Planned
-- Incremental loading support
-- Data catalog integration (Amundsen)
-- Great Expectations for data validation
-- Real-time streaming with Kafka
-- Production deployment guides (AWS/GCP/Azure)
-- Data versioning with DVC
-- Performance monitoring dashboard
-- Advanced error recovery mechanisms
+### Changed
+
+- Airflow 3.0.6 or newer is required
+
+## 1.0.0 - 2025-10-21
+
+- First version: Airflow DAG, MinIO storage, Parquet conversion, dbt star schema in DuckDB with data tests
