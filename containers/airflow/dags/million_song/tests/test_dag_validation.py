@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from airflow.models.dagbag import DagBag
+from airflow.timetables.base import TimeRestriction
 
 DAG_FILE = Path(__file__).resolve().parent.parent / "million_song_dag.py"
 DAG_ID = "million_song_dag"
@@ -66,6 +67,13 @@ def test_dag_runs_once_without_backfill(dag):
     assert dag.timetable.summary == "@once"
     assert dag.catchup is False
     assert dag.is_paused_upon_creation is False
+
+
+def test_first_run_is_scheduled_automatically(dag):
+    """An "@once" DAG without a start date would never start by itself."""
+    restriction = TimeRestriction(earliest=dag.start_date, latest=dag.end_date, catchup=dag.catchup)
+    first_run = dag.timetable.next_dagrun_info(last_automated_data_interval=None, restriction=restriction)
+    assert first_run is not None
 
 
 @pytest.mark.parametrize("task_id, command", EXPECTED_DBT_COMMANDS.items())
