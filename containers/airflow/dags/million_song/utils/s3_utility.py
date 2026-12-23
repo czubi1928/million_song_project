@@ -141,6 +141,8 @@ def upload_file_to_bucket(client: "S3Client", bucket_name: str, file_path: str, 
             except ClientError as upload_error:
                 logger.debug(f'Error while uploading object to "{bucket_name}" bucket: {upload_error}')
                 raise
+        else:
+            raise
     except Exception as e:
         logger.error(f"An unexpected error occurred: {e}")
         raise

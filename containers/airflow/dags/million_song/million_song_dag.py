@@ -275,8 +275,9 @@ def million_song_dag():
         - HDF5 song files: Extracts and merges datasets, converts to Parquet
         - Text user files: Parses tab-separated data in chunks, converts to Parquet
 
-        The task is idempotent - skips transformation if Parquet files already
-        exist in the staging bucket. Uses chunked processing for large files
+        The task is idempotent - every Parquet file that already exists in the
+        staging bucket is skipped, so a rerun after a partial failure only adds
+        the missing files. Uses chunked processing for large files
         to prevent memory issues.
 
         Raises:
@@ -294,13 +295,6 @@ def million_song_dag():
 
         # Ensure the base temporary directory exists
         _ensure_temp_directory(temp_data_dir)
-
-        # Check if something already exists in the bucket
-        dataset_name = "song_dataset"
-        logger.info(f'Processing "{dataset_name}" dataset...')
-
-        if _should_skip_processing(client, staging_bucket_name, dataset_name, "transforming"):
-            return
 
         song_keys, user_keys = find_files_in_bucket(client, raw_bucket_name)
 
