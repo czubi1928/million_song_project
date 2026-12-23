@@ -38,6 +38,9 @@ x-airflow-common:
     MINIO_SCHEMA: ${MINIO_SCHEMA}
     MINIO_ID: ${MINIO_ID}
     MINIO_TYPE: ${MINIO_TYPE}
+    # Optional: other sources for the two archives, for example a small sample
+    SONG_DATASET_URL: ${SONG_DATASET_URL:-}
+    USER_DATASET_URL: ${USER_DATASET_URL:-}
   volumes:
     - ./containers/airflow/config:/opt/airflow/config
     - ./containers/airflow/dags:/opt/airflow/dags
@@ -98,7 +101,9 @@ services:
       start_period: 30s
 
   minio:
-    image: minio/minio
+    build:
+      context: ./containers/minio
+      dockerfile: Dockerfile
     ports:
       - "9000:9000" # S3 API Port
       - "9001:9001" # MinIO Console (Web UI)
