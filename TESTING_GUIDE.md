@@ -99,7 +99,10 @@ pytest tests/test_dag_validation.py::test_dag_structure -v
 docker-compose up -d minio
 curl http://localhost:9000/minio/health/live
 
-# 2. Run integration tests
+# 2. Run integration tests (they need the MinIO address and the login from .env)
+set -a; source .env; set +a
+export MINIO_ENDPOINT=http://localhost:9000
+cd containers/airflow/dags/million_song
 pytest tests/test_integration.py -v -s
 
 # 3. Verify data in MinIO

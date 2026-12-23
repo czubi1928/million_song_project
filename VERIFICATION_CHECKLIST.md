@@ -115,11 +115,12 @@ print(no_doc if no_doc else 'All functions documented!')"
   docker-compose up -d minio
   ```
 - [ ] Wait for service to be ready (30 seconds)
+- [ ] Set `MINIO_ENDPOINT=http://localhost:9000` and `MINIO_LOGIN`, `MINIO_PASSWORD` from `.env`
 - [ ] Run integration tests
   ```bash
   pytest tests/test_integration.py -v -s
   ```
-- [ ] Verify: Tests pass or skip gracefully
+- [ ] Verify: All tests pass
 
 **Expected Results:**
 - ✅ All unit tests pass
@@ -347,7 +348,7 @@ print(no_doc if no_doc else 'All functions documented!')"
 ### Push to Remote
 - [ ] Push to GitHub
   ```bash
-  git push origin main
+  git push origin master
   ```
 - [ ] Navigate to GitHub repository
 - [ ] Check Actions tab for CI/CD execution

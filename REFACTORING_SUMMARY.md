@@ -328,8 +328,8 @@ start htmlcov/index.html  # Windows
 ### GitHub Actions Workflow
 
 **Trigger Events:**
-- Push to `main` or `develop` branches
-- Pull requests to `main`
+- Push to `master`
+- Pull requests to `master`
 - Manual workflow dispatch
 
 **Jobs:**

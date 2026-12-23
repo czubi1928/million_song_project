@@ -311,14 +311,16 @@ All tests are in `containers/airflow/dags/million_song/tests/`:
    - `test_environment_variables()` - Tests env var loading
 
 5. **test_dag_validation.py** - Tests Airflow DAG
-   - `test_dag_loads()` - Validates DAG structure
-   - `test_task_dependencies()` - Validates task order
-   - `test_default_args()` - Validates DAG arguments
+   - `test_dag_file_has_no_import_errors()` - Loads the file like the DAG processor
+   - `test_dag_structure()` - Validates tasks and their order
+   - `test_dbt_tasks_build_the_right_command()` - Validates every dbt command
+   - `test_every_selected_dbt_model_exists()` - Compares tasks with the dbt models
 
 6. **test_integration.py** - End-to-end tests
-   - `test_full_pipeline()` - Tests complete workflow
-   - `test_s3_integration()` - Tests S3 operations
-   - `test_data_transformation()` - Tests data processing
+   - `test_pipeline_from_archives_to_parquet()` - Runs the extract and transform tasks against MinIO
+   - `test_second_run_downloads_and_rewrites_nothing()` - Tests idempotency
+   - `test_transform_completes_a_partial_run()` - Tests recovery after a partial failure
+   - `test_upload_reports_access_errors()` - Tests error handling
 
 7. **conftest.py** - Pytest fixtures
    - Mock S3 clients
@@ -352,8 +354,8 @@ All tests are in `containers/airflow/dags/million_song/tests/`:
    - Upload to Codecov
 
 3. **integration-test** - Integration tests
-   - MinIO service container
-   - End-to-end pipeline tests
+   - MinIO from docker-compose.yaml
+   - Extract and transform tasks against MinIO
 
 4. **validate-dag** - Airflow DAG validation
    - DAG structure validation
@@ -364,22 +366,26 @@ All tests are in `containers/airflow/dags/million_song/tests/`:
    - Builds Docker images
    - Checks image sizes
 
-6. **dbt-test** - dbt validation
+6. **stack-startup** - Fresh clone check
+   - Starts Airflow and Superset with `.env.example`
+   - Checks logins, the DAG and the dashboard
+
+7. **dbt-test** - dbt validation
    - dbt debug
    - dbt compile
    - dbt parse
 
-7. **security-scan** - Security scanning
+8. **security-scan** - Security scanning
    - Trivy vulnerability scanner
    - SARIF reporting
 
-8. **summary** - CI summary
+9. **summary** - CI summary
    - Aggregates all results
    - Fails if any job failed
 
 ### Workflow Triggers:
-- Push to `main` or `develop`
-- Pull requests to `main`
+- Push to `master` (pipeline, dbt, docker-compose or workflow changes)
+- Pull requests to `master`
 - Manual dispatch
 
 ---
@@ -668,7 +674,7 @@ dbt build
    ```bash
    git add .
    git commit -m "feat: comprehensive refactoring with tests and CI/CD"
-   git push origin main
+   git push origin master
    ```
 
 5. **Monitor CI pipeline:**
