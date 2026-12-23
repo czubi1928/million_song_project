@@ -39,6 +39,7 @@ temp_data_dir = config.TEMP_DATA_DIR
 database_path = config.DATABASE_PATH
 datasets_to_extract = config.H5_DATASETS_TO_PROCESS
 dbt_part_command = config.DBT_PART_COMMAND
+incomplete_uploads_folder = "_incomplete_uploads"  # Folder in the raw bucket, see extract_datasets_task
 
 logger = logging.getLogger(__name__)
 
@@ -162,7 +163,7 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
     **Key Features:**
     - Idempotent execution: Skips download/extraction if data already exists in buckets
     - Chunked processing: Handles large user data files with memory-efficient streaming
-    - Data quality testing: 27+ dbt tests validate schema, relationships, and business rules
+    - Data quality testing: 24 dbt tests validate schema, relationships, and business rules
     - Auto-generated documentation: dbt docs provide searchable data catalog with lineage
     """,
 )
@@ -205,9 +206,11 @@ def million_song_dag():
         3. Uploads extracted files to MinIO raw bucket
         4. Cleans up temporary files
 
-        The task is idempotent - skips processing if files already exist in
-        the raw bucket. Processes both song dataset (HDF5 files) and user
-        dataset (text files).
+        The task is idempotent - skips a dataset that is already in the raw
+        bucket. While files are uploaded, a marker object exists in the raw
+        bucket. If a run stops halfway, the marker stays and the next run
+        processes the dataset again. Processes both song dataset (HDF5 files)
+        and user dataset (text files).
 
         Raises:
             PermissionError: If unable to create temporary directories.
@@ -228,8 +231,12 @@ def million_song_dag():
         for dataset_name, dataset_url in datasets.items():
             logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
 
-            # Check if something already exists in the bucket
-            if _should_skip_processing(client, raw_bucket_name, dataset_name, "download and extraction"):
+            # Files in the bucket are complete only if no earlier upload was interrupted
+            marker_folder = f"{incomplete_uploads_folder}/{dataset_name}"
+            marker_key = f"{marker_folder}/marker"
+            if count_files_in_bucket(client, raw_bucket_name, marker_folder) > 0:
+                logger.warning(f'An earlier upload of "{dataset_name}" was interrupted. Processing it again.')
+            elif _should_skip_processing(client, raw_bucket_name, dataset_name, "download and extraction"):
                 continue
 
             filename = get_filename_from_url(dataset_url)
@@ -238,7 +245,8 @@ def million_song_dag():
             file_folder = Path(temp_data_dir) / dataset_name
             file_path = file_folder / filename
 
-            # Ensure the directory exists
+            # Start from an empty directory, an interrupted run may have left partial files
+            _cleanup_temp_directory(file_folder)
             file_folder.mkdir(parents=True, exist_ok=True)
 
             # Download dataset
@@ -257,8 +265,10 @@ def million_song_dag():
             # Find extracted files and upload to "s3" bucket
             files_to_upload = find_files_to_upload(file_folder)
 
+            client.put_object(Bucket=raw_bucket_name, Key=marker_key, Body=b"")
             for file_path, object_path in files_to_upload.items():
                 upload_file_to_bucket(client, raw_bucket_name, file_path, object_path)
+            client.delete_object(Bucket=raw_bucket_name, Key=marker_key)
 
         # Clean up temporary directory
         _cleanup_temp_directory(temp_data_dir)
