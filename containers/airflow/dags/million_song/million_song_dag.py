@@ -15,10 +15,16 @@ current_dir = Path(__file__).parent
 if str(current_dir) not in sys.path:
     sys.path.append(str(current_dir))
 
-import config
-from extract import download_dataset, extract_archive, find_files_to_upload, get_filename_from_url
-from transform import process_songs_to_parquet, process_users_to_parquet_chunked
-from utils.s3_utility import (
+# The project modules are importable only after the sys.path change above
+import config  # noqa: E402
+from extract import (  # noqa: E402
+    download_dataset,
+    extract_archive,
+    find_files_to_upload,
+    get_filename_from_url,
+)
+from transform import process_songs_to_parquet, process_users_to_parquet_chunked  # noqa: E402
+from utils.s3_utility import (  # noqa: E402
     count_files_in_bucket,
     create_bucket,
     create_client,
@@ -130,7 +136,8 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
     - `dbt/models/`: dbt models for dimensional modeling (dim_artists, dim_songs, dim_users, fact_plays)
 
     **Data Sources:**
-    - **Million Song Dataset Subset:** 10,000 songs in HDF5 format with metadata (artist, title, year, tempo, key, mode, etc.)
+    - **Million Song Dataset Subset:** 10,000 songs in HDF5 format with metadata
+      (artist, title, year, tempo, key, mode, etc.)
     - **Taste Profile Subset:** User listening history with play counts (user_id, song_id, play_count triplets)
 
     **Pipeline Flow:**
@@ -140,7 +147,8 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
        - Process HDF5 files → extract song/artist attributes → convert to Parquet → upload to `staging` bucket
        - Process TXT files → parse user listening data → convert to Parquet → upload to `staging` bucket
     4. **Prepare dbt Environment:** Install dbt dependencies and configure DuckDB connection with MinIO
-    5. **Create Dimension Tables:** Run dbt models to build `dim_artists`, `dim_songs`, `dim_users` from staging Parquet files
+    5. **Create Dimension Tables:** Run dbt models to build `dim_artists`, `dim_songs`, `dim_users` from staging
+       Parquet files
     6. **Create Fact Table:** Run dbt model to build `fact_plays` (user-song plays with play counts)
     7. **Test Data Quality:** Execute dbt tests (uniqueness, referential integrity, accepted values)
     8. **Generate Documentation:** Create dbt docs with data lineage and catalog

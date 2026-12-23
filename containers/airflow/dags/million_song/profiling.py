@@ -12,6 +12,12 @@ from typing import Any, Callable
 logger = logging.getLogger(__name__)
 
 
+def _call_counts(stats: pstats.Stats) -> dict[str, int]:
+    """Return total and primitive call counts from profiling stats."""
+    untyped_stats: Any = stats  # The type stubs do not declare these pstats attributes
+    return {"total_calls": untyped_stats.total_calls, "primitive_calls": untyped_stats.prim_calls}
+
+
 class PerformanceProfiler:
     """
     Performance profiler for analyzing code execution.
@@ -84,7 +90,7 @@ class PerformanceProfiler:
         stats.sort_stats("cumulative")
         stats.print_stats(10)
 
-        return {"summary": stream.getvalue(), "total_calls": stats.total_calls, "primitive_calls": stats.prim_calls}
+        return {"summary": stream.getvalue(), **_call_counts(stats)}
 
 
 def profile(save_stats: bool = True, output_dir: str = "profiling_results"):
@@ -246,18 +252,16 @@ def analyze_profiling_results(results_dir: str | Path) -> dict[str, Any]:
     # Analyze latest result
     latest_file = max(prof_files, key=lambda p: p.stat().st_mtime)
 
-    stats = pstats.Stats(str(latest_file))
+    stream = io.StringIO()
+    stats = pstats.Stats(str(latest_file), stream=stream)
     stats.strip_dirs()
     stats.sort_stats("cumulative")
 
-    stream = io.StringIO()
-    stats.stream = stream
     stats.print_stats(20)
 
     return {
         "latest_file": str(latest_file),
         "total_files": len(prof_files),
-        "total_calls": stats.total_calls,
-        "primitive_calls": stats.prim_calls,
+        **_call_counts(stats),
         "top_functions": stream.getvalue(),
     }

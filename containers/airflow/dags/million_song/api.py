@@ -2,20 +2,16 @@
 
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 try:
     import duckdb
     from fastapi import FastAPI, HTTPException, Query
-    from fastapi.responses import JSONResponse
-    from pydantic import BaseModel, Field
+    from pydantic import BaseModel
 
     FASTAPI_AVAILABLE = True
 except ImportError:
     FASTAPI_AVAILABLE = False
-    FastAPI = None
-    BaseModel = object
-    Field = None
 
 import logging
 
@@ -108,7 +104,7 @@ if FASTAPI_AVAILABLE:
                 database_connected=True,
                 tables_count=tables_count,
             )
-        except Exception as e:
+        except Exception:
             return HealthResponse(
                 status="unhealthy", timestamp=datetime.now().isoformat(), database_connected=False, tables_count=0
             )
@@ -249,7 +245,7 @@ if FASTAPI_AVAILABLE:
 
         try:
             query = """
-                SELECT 
+                SELECT
                     s.title,
                     a.name,
                     SUM(f.play_count) as total_plays
@@ -278,8 +274,8 @@ if FASTAPI_AVAILABLE:
         try:
             result = conn.execute(
                 """
-                SELECT * FROM dim_songs 
-                WHERE LOWER(title) LIKE LOWER(?) 
+                SELECT * FROM dim_songs
+                WHERE LOWER(title) LIKE LOWER(?)
                 LIMIT ?
                 """,
                 [f"%{query}%", limit],
@@ -314,8 +310,8 @@ if FASTAPI_AVAILABLE:
         try:
             result = conn.execute(
                 """
-                SELECT * FROM dim_artists 
-                WHERE LOWER(name) LIKE LOWER(?) 
+                SELECT * FROM dim_artists
+                WHERE LOWER(name) LIKE LOWER(?)
                 LIMIT ?
                 """,
                 [f"%{query}%", limit],

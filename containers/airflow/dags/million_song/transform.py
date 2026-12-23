@@ -34,7 +34,7 @@ def _check_file_exists(client: "S3Client", bucket: str, key: str) -> bool:
         if e.response["Error"]["Code"] == "404":
             logger.debug(f"File {key} does not exist in bucket {bucket}.")
             return False
-        raise S3OperationError(f"Error checking file existence", bucket=bucket, key=key) from e
+        raise S3OperationError("Error checking file existence", bucket=bucket, key=key) from e
 
 
 def _read_h5_from_s3(client: "S3Client", bucket: str, key: str) -> io.BytesIO:
@@ -110,7 +110,7 @@ def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -
         return df
 
     except Exception as e:
-        raise DataTransformationError(f"Error processing dataset", dataset_name=table_name) from e
+        raise DataTransformationError("Error processing dataset", dataset_name=table_name) from e
 
 
 def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list[str], decoding: str) -> pd.DataFrame | None:
@@ -229,7 +229,7 @@ def process_songs_to_parquet(
             # Re-raise our custom exceptions
             raise
         except Exception as e:
-            raise DataTransformationError(f"Failed to process file", dataset_name=raw_key) from e
+            raise DataTransformationError("Failed to process file", dataset_name=raw_key) from e
 
     logger.info("Song dataset processing complete.")
 
@@ -308,6 +308,6 @@ def process_users_to_parquet_chunked(
             # Re-raise our custom exceptions
             raise
         except Exception as e:
-            raise DataTransformationError(f"Failed to process user file", dataset_name=raw_key) from e
+            raise DataTransformationError("Failed to process user file", dataset_name=raw_key) from e
 
     logger.info("User dataset processing complete.")

@@ -1,6 +1,6 @@
 """Enumerations for the Million Song project."""
 
-from enum import Enum, auto
+from enum import Enum
 
 
 class DatasetType(str, Enum):
