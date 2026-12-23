@@ -1,12 +1,7 @@
 """Tests for custom exceptions."""
 
-import pytest
-
 from ..exceptions import (
-    ArchiveExtractionError,
-    ConfigurationError,
     DataExtractionError,
-    DataTransformationError,
     DownloadError,
     MillionSongException,
     S3OperationError,

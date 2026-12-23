@@ -1,24 +1,16 @@
 # --- Imports ---
 import logging
-import sys
 from contextlib import contextmanager
-from pathlib import Path
 from typing import TYPE_CHECKING, Generator
 
 import boto3
 from botocore.exceptions import ClientError
 
+from config import MINIO_ENDPOINT, MINIO_LOGIN, MINIO_PASSWORD
 from exceptions import ConfigurationError, S3OperationError
 
 if TYPE_CHECKING:
     from type_hints import S3Client
-
-# Import configuration from config module
-current_dir = Path(__file__).parent.parent
-if str(current_dir) not in sys.path:
-    sys.path.append(str(current_dir))
-
-from config import MINIO_ENDPOINT, MINIO_LOGIN, MINIO_PASSWORD
 
 logger = logging.getLogger(__name__)
 
@@ -103,9 +95,9 @@ def create_bucket(client: "S3Client", bucket_name: str) -> None:
         if e.response["Error"]["Code"] == "BucketAlreadyOwnedByYou":
             logger.info(f'Bucket "{bucket_name}" already exists...')
         else:
-            raise S3OperationError(f"Error creating bucket", bucket=bucket_name) from e
+            raise S3OperationError("Error creating bucket", bucket=bucket_name) from e
     except Exception as e:
-        raise S3OperationError(f"Unexpected error creating bucket", bucket=bucket_name) from e
+        raise S3OperationError("Unexpected error creating bucket", bucket=bucket_name) from e
 
 
 def upload_file_to_bucket(client: "S3Client", bucket_name: str, file_path: str, object_path: str) -> None:

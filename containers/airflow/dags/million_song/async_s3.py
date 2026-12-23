@@ -7,7 +7,6 @@ Install dependencies: pip install aioboto3 aiofiles
 import asyncio
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 try:
     import aioboto3
@@ -17,10 +16,7 @@ except ImportError:
     ASYNC_AVAILABLE = False
     aioboto3 = None
 
-from exceptions import ConfigurationError, S3OperationError
-
-if TYPE_CHECKING:
-    from typing import List, Tuple
+from exceptions import ConfigurationError
 
 logger = logging.getLogger(__name__)
 

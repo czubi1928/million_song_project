@@ -28,7 +28,7 @@ class TestStructuredLogger:
         """Test auto-generating correlation ID."""
         logger = StructuredLogger("test_logger")
         corr_id = logger.set_correlation_id()
-        assert logger.correlation_id is not None
+        assert logger.correlation_id == corr_id
         assert len(logger.correlation_id) > 0
 
     def test_add_context(self):

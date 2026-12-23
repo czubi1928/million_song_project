@@ -1,7 +1,5 @@
 """Tests for enumerations."""
 
-import pytest
-
 from ..enums import ArchiveType, DatasetType, FileExtension, S3BucketType
 
 
