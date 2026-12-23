@@ -239,8 +239,8 @@ jobs:
         curl -sSf -H "Authorization: Bearer $TOKEN" http://localhost:8088/api/v1/chart/ -o charts.json
         jq -e '.count == 6' charts.json
 
-    - name: Show container status and logs on failure
-      if: failure()
+    - name: Show container status and logs
+      if: always()
       run: |
         docker compose ps -a
         docker compose logs --tail 60
