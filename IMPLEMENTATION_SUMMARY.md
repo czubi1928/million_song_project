@@ -449,7 +449,7 @@ All tests are in `containers/airflow/dags/million_song/tests/`:
 - 20GB free disk space
 
 ### Python Dependencies
-- Apache Airflow 2.7.3
+- Apache Airflow 3.0.6
 - dbt-duckdb 1.6+
 - boto3 for S3 operations
 - pandas, numpy for data processing
