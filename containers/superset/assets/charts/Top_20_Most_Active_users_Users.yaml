@@ -75,7 +75,37 @@ params:
   tooltipSortByMetric: false
   tooltipTimeFormat: smart_date
   extra_form_data: {}
-query_context: null
+query_context: '{"datasource": {"id": 1, "type": "table"}, "force": false, "queries": [{"filters": [{"col": "duration", "op":
+  "TEMPORAL_RANGE", "val": "No filter"}], "extras": {"having": "", "where": ""}, "applied_time_extras": {}, "columns": [{"columnType":
+  "BASE_AXIS", "sqlExpression": "user_id", "label": "user_id", "expressionType": "SQL"}], "metrics": [{"aggregate": "SUM",
+  "column": {"advanced_data_type": null, "certification_details": null, "certified_by": null, "column_name": "play_count",
+  "description": null, "expression": null, "filterable": true, "groupby": true, "id": 1, "is_certified": false, "is_dttm":
+  false, "python_date_format": null, "type": "INT", "type_generic": 0, "verbose_name": null, "warning_markdown": null}, "datasourceWarning":
+  false, "expressionType": "SIMPLE", "hasCustomLabel": false, "label": "SUM(play_count)", "optionName": "metric_wxaxpdl9csq_upm4bi4geka",
+  "sqlExpression": null}], "orderby": [[{"aggregate": "SUM", "column": {"advanced_data_type": null, "certification_details":
+  null, "certified_by": null, "column_name": "play_count", "description": null, "expression": null, "filterable": true, "groupby":
+  true, "id": 1, "is_certified": false, "is_dttm": false, "python_date_format": null, "type": "INT", "type_generic": 0, "verbose_name":
+  null, "warning_markdown": null}, "datasourceWarning": false, "expressionType": "SIMPLE", "hasCustomLabel": false, "label":
+  "SUM(play_count)", "optionName": "metric_wxaxpdl9csq_upm4bi4geka", "sqlExpression": null}, false]], "annotation_layers":
+  [], "row_limit": 15, "series_columns": [], "series_limit": 0, "order_desc": true, "url_params": {}, "custom_params": {},
+  "custom_form_data": {}, "time_offsets": [], "post_processing": [{"operation": "pivot", "options": {"index": ["user_id"],
+  "columns": [], "aggregates": {"SUM(play_count)": {"operator": "mean"}}, "drop_missing_columns": false}}, {"operation": "sort",
+  "options": {"by": "SUM(play_count)", "ascending": true}}, {"operation": "flatten"}]}], "form_data": {"viz_type": "echarts_timeseries_bar",
+  "x_axis": "user_id", "x_axis_sort": "SUM(play_count)", "x_axis_sort_asc": true, "x_axis_sort_series": "name", "x_axis_sort_series_ascending":
+  true, "metrics": [{"aggregate": "SUM", "column": {"advanced_data_type": null, "certification_details": null, "certified_by":
+  null, "column_name": "play_count", "description": null, "expression": null, "filterable": true, "groupby": true, "id": 1,
+  "is_certified": false, "is_dttm": false, "python_date_format": null, "type": "INT", "type_generic": 0, "verbose_name": null,
+  "warning_markdown": null}, "datasourceWarning": false, "expressionType": "SIMPLE", "hasCustomLabel": false, "label": "SUM(play_count)",
+  "optionName": "metric_wxaxpdl9csq_upm4bi4geka", "sqlExpression": null}], "groupby": [], "adhoc_filters": [{"clause": "WHERE",
+  "comparator": "No filter", "expressionType": "SIMPLE", "operator": "TEMPORAL_RANGE", "subject": "duration"}], "order_desc":
+  true, "row_limit": "15", "truncate_metric": true, "show_empty_columns": true, "comparison_type": "values", "annotation_layers":
+  [], "forecastPeriods": 10, "forecastInterval": 0.8, "orientation": "vertical", "x_axis_title": "User ID", "x_axis_title_margin":
+  30, "y_axis_title": "Total Plays", "y_axis_title_margin": 30, "y_axis_title_position": "Left", "sort_series_type": "sum",
+  "color_scheme": "supersetColors", "show_value": true, "show_legend": false, "x_axis_time_format": "smart_date", "y_axis_format":
+  "SMART_NUMBER", "logAxis": false, "minorSplitLine": false, "truncateYAxis": true, "y_axis_bounds": [null, null], "truncateXAxis":
+  true, "rich_tooltip": true, "showTooltipTotal": true, "showTooltipPercentage": false, "tooltipSortByMetric": false, "tooltipTimeFormat":
+  "smart_date", "extra_form_data": {}, "force": false, "result_format": "json", "result_type": "full"}, "result_format": "json",
+  "result_type": "full"}'
 cache_timeout: null
 uuid: ad89ab54-3d52-4d41-97dc-be107fc45a6f
 version: 1.0.0
