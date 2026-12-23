@@ -226,6 +226,23 @@ jobs:
         cat dag.json
         exit 1
 
+    # The first task needs MinIO, so only its log matters here, not its result. The log proves that
+    # the scheduler, worker and API server accept each other's keys.
+    - name: Check that the worker runs a task
+      run: |
+        TOKEN=$(jq -r .access_token token.json)
+        API=http://localhost:8080/api/v2/dags/million_song_dag/dagRuns
+        for i in $(seq 36); do
+          RUN=$(curl -sS -H "Authorization: Bearer $TOKEN" "$API" | jq -r '.dag_runs[0].dag_run_id // empty | @uri')
+          if [ -n "$RUN" ]; then
+            curl -sS -H "Authorization: Bearer $TOKEN" "$API/$RUN/taskInstances/create_buckets/logs/1" -o task.json
+            if grep -q 'Starting task for creating buckets' task.json; then echo "Task was executed"; exit 0; fi
+          fi
+          sleep 5
+        done
+        cat task.json
+        exit 1
+
     - name: Check Superset login and dashboard
       run: |
         set -a
