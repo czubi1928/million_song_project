@@ -4,9 +4,10 @@ on:
   push:
     branches: [ master ]
     paths:
-      - 'containers/airflow/dags/million_song/**'
+      - 'containers/**'
       - 'dbt/**'
       - 'docker-compose.yaml'
+      - '.env.example'
       - '.github/workflows/**'
   pull_request:
     branches: [ master ]
@@ -124,7 +125,7 @@ jobs:
     - name: Start MinIO from docker-compose.yaml
       run: |
         cp .env.example .env
-        docker compose up -d minio
+        docker compose up -d --build minio
         timeout 60 bash -c 'until curl -sf http://localhost:9000/minio/health/live; do sleep 2; done'
         
     - name: Run integration tests
@@ -193,10 +194,10 @@ jobs:
       run: |
         docker images | grep million_song
 
-  stack-startup:
-    name: Stack Start-up from a Fresh Clone
+  full-pipeline:
+    name: Full Pipeline from a Fresh Clone
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
     - name: Checkout code
@@ -205,16 +206,29 @@ jobs:
     - name: Create .env from example
       run: cp .env.example .env
 
-    # MinIO is covered by the integration tests. The dbt docs server is left out because
-    # it can only start after the DAG has generated the docs.
-    - name: Start Airflow and Superset
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    # The original archives have 2.5 GB. This run uses small files with the same layout.
+    - name: Create and serve a sample dataset
       run: |
-        docker compose up -d --build --wait --wait-timeout 900 \
-          postgres redis airflow-apiserver airflow-scheduler airflow-dag-processor \
-          airflow-worker airflow-triggerer superset
+        pip install h5py numpy
+        python containers/airflow/dags/million_song/tests/sample_data.py sample
+        docker compose up -d --build minio
+        docker run -d --name sample-data --network million_song_network -v "$PWD/sample:/sample:ro" \
+          python:3.12-slim python -m http.server 8000 --directory /sample
+
+    - name: Start the whole stack
+      run: docker compose up -d --build
+      env:
+        SONG_DATASET_URL: http://sample-data:8000/millionsongsubset.tar.gz
+        USER_DATASET_URL: http://sample-data:8000/train_triplets.txt.zip
 
     - name: Check Airflow login and DAG
       run: |
+        timeout 300 bash -c 'until curl -sf http://localhost:8080/api/v2/version; do sleep 5; done'
         curl -sSf -X POST http://localhost:8080/auth/token -H 'Content-Type: application/json' \
           -d '{"username": "airflow", "password": "airflow"}' -o token.json
         TOKEN=$(jq -r .access_token token.json)
@@ -227,29 +241,42 @@ jobs:
         curl -sSf -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/v2/importErrors -o errors.json
         jq -e '.total_entries == 0' errors.json || { cat errors.json; exit 1; }
 
-    # The first task needs MinIO, so only its log matters here, not its result. The log proves that
-    # the scheduler, worker and API server accept each other's keys.
-    - name: Check that the worker runs a task
+    # Nothing triggers the DAG here, it has to start by itself
+    - name: Wait until the DAG run succeeds
       run: |
         TOKEN=$(jq -r .access_token token.json)
         API=http://localhost:8080/api/v2/dags/million_song_dag/dagRuns
-        echo "{}" > task.json
-        for i in $(seq 36); do
-          RUN=$(curl -sS -H "Authorization: Bearer $TOKEN" "$API" | jq -r '.dag_runs[0].dag_run_id // empty | @uri')
-          if [ -n "$RUN" ]; then
-            curl -sS -H "Authorization: Bearer $TOKEN" "$API/$RUN/taskInstances/create_buckets/logs/1" -o task.json
-            if grep -q 'Starting task for creating buckets' task.json; then echo "Task was executed"; exit 0; fi
-          fi
-          sleep 5
+        STATE=none
+        for i in $(seq 90); do
+          curl -sS -H "Authorization: Bearer $TOKEN" "$API" -o runs.json
+          STATE=$(jq -r '.dag_runs[0].state // "none"' runs.json)
+          if [ "$STATE" = success ] || [ "$STATE" = failed ]; then break; fi
+          sleep 10
         done
-        cat task.json
-        exit 1
+        curl -sS -H "Authorization: Bearer $TOKEN" "$API/~/taskInstances" \
+          | jq -r '.task_instances[] | "\(.task_id): \(.state), tries: \(.try_number)"'
+        test "$STATE" = success
 
-    - name: Check Superset login and dashboard
+    - name: Check the warehouse tables
+      run: |
+        docker compose exec -T airflow-worker python - <<'EOF'
+        import duckdb
+
+        connection = duckdb.connect("/opt/airflow/data/million_song.db", read_only=True)
+        tables = ["dim_artists", "dim_songs", "dim_users", "fact_plays"]
+        counts = {table: connection.sql(f"SELECT count(*) FROM warehouse.{table}").fetchone()[0] for table in tables}
+        plays = connection.sql("SELECT sum(play_count) FROM warehouse.fact_plays").fetchone()[0]
+        print(counts, "plays:", plays)
+        assert counts == {"dim_artists": 3, "dim_songs": 4, "dim_users": 3, "fact_plays": 4}
+        assert plays == 13
+        EOF
+
+    - name: Check that the Superset charts return data
       run: |
         set -a
         source .env
         set +a
+        timeout 300 bash -c 'until curl -sf http://localhost:8088/health; do sleep 5; done'
         TOKEN=$(jq -n '{username: env.SUPERSET_USER, password: env.SUPERSET_PASSWORD, provider: "db"}' \
           | curl -sSf -X POST http://localhost:8088/api/v1/security/login -H 'Content-Type: application/json' -d @- \
           | jq -r .access_token)
@@ -257,6 +284,28 @@ jobs:
         jq -e '[.result[].dashboard_title] == ["Music Insights Dashboard"]' dashboards.json
         curl -sSf -H "Authorization: Bearer $TOKEN" http://localhost:8088/api/v1/chart/ -o charts.json
         jq -e '.count == 6' charts.json
+        for id in $(jq -r '.result[].id' charts.json); do
+          curl -sS -H "Authorization: Bearer $TOKEN" "http://localhost:8088/api/v1/chart/$id/data/" -o data.json
+          jq -r --argjson id "$id" '.result[] | "chart \($id): \(.status), rows: \(.rowcount)"' data.json || cat data.json
+          jq -e 'all(.result[]; .status == "success" and .rowcount > 0)' data.json || { cat data.json; exit 1; }
+        done
+
+    - name: Check that the dbt docs are served
+      run: timeout 180 bash -c 'until curl -sf http://localhost:8081 -o docs.html; do sleep 5; done' && grep -qi dbt docs.html
+
+    - name: Check that every service is healthy
+      run: |
+        for i in $(seq 24); do
+          docker compose ps -a --format json | jq -s 'map({Service, State, Health, ExitCode})' > services.json
+          if jq -e 'all(.[]; (.Service == "airflow-init" and .ExitCode == 0)
+            or (.State == "running" and (.Health == "healthy" or .Health == "")))' services.json; then
+            jq -r '.[] | "\(.Service): \(.State) \(.Health)"' services.json
+            exit 0
+          fi
+          sleep 5
+        done
+        cat services.json
+        exit 1
 
     - name: Show container status and logs
       if: always()
@@ -337,7 +386,7 @@ jobs:
   summary:
     name: CI Summary
     runs-on: ubuntu-latest
-    needs: [lint-and-format, test, integration-test, validate-dag, docker-build, stack-startup, dbt-test]
+    needs: [lint-and-format, test, integration-test, validate-dag, docker-build, full-pipeline, dbt-test]
     if: always()
     
     steps:
@@ -348,7 +397,7 @@ jobs:
         echo "Integration Tests: ${{ needs.integration-test.result }}"
         echo "DAG Validation: ${{ needs.validate-dag.result }}"
         echo "Docker Build: ${{ needs.docker-build.result }}"
-        echo "Stack Start-up: ${{ needs.stack-startup.result }}"
+        echo "Full Pipeline: ${{ needs.full-pipeline.result }}"
         echo "dbt Tests: ${{ needs.dbt-test.result }}"
         
     - name: Fail if any job failed
