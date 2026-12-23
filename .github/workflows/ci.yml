@@ -170,7 +170,7 @@ jobs:
     - name: Validate DAG structure
       run: |
         cd containers/airflow/dags/million_song
-        python -c "from million_song_dag import dag; print(f'DAG {dag.dag_id} loaded successfully')"
+        python -c "from million_song_dag import million_song_dag; dag = million_song_dag(); dag.validate(); print(f'DAG {dag.dag_id} loaded successfully with {len(dag.tasks)} tasks')"
         
     - name: Run DAG validation tests
       run: |
