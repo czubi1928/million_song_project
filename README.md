@@ -286,19 +286,24 @@ Star schema centered on song play events with dimensions for songs, artists, and
    cd million_song_project
    ```
 
-2. **Start all services**
+2. **Create your `.env` file** and replace the placeholder values in it
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Start all services**
    ```bash
    docker-compose up -d --build
    ```
 
-3. **Access web interfaces** (all credentials are set in the `.env` file)
+4. **Access web interfaces** (all credentials are set in the `.env` file)
     - **Airflow UI**: http://localhost:8080 (default: airflow/airflow)
     - **MinIO Console**: http://localhost:9001
     - **Superset**: http://localhost:8088
     - **dbt Docs**: http://localhost:8081 - Auto-generated data catalog with table descriptions, column lineage, and
       data quality test results
 
-4. **Trigger the pipeline**
+5. **Trigger the pipeline**
    Trigger should activate automatically. If not, navigate to Airflow UI and enable/trigger the `million_song_dag` DAG
 
 ---
