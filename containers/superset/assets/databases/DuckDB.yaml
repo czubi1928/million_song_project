@@ -1,0 +1,16 @@
+database_name: DuckDB
+sqlalchemy_uri: duckdb:///data/million_song.db?access_mode=read_only
+cache_timeout: null
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+allow_csv_upload: false
+extra:
+  metadata_params: {}
+  engine_params: {}
+  metadata_cache_timeout: {}
+  schemas_allowed_for_file_upload: []
+uuid: 3f6303e4-064a-4bf4-9bcd-cc38ec0d9f72
+version: 1.0.0
