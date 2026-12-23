@@ -3,7 +3,7 @@
 
 class MillionSongException(Exception):
     """Base exception for all Million Song project errors."""
-    
+
     def __init__(self, message: str, *args, **kwargs):
         self.message = message
         super().__init__(message, *args, **kwargs)
@@ -11,17 +11,18 @@ class MillionSongException(Exception):
 
 class ConfigurationError(MillionSongException):
     """Raised when configuration is invalid or missing."""
+
     pass
 
 
 class S3OperationError(MillionSongException):
     """Raised when S3/MinIO operations fail."""
-    
+
     def __init__(self, message: str, bucket: str | None = None, key: str | None = None, *args, **kwargs):
         self.bucket = bucket
         self.key = key
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.bucket:
@@ -33,11 +34,11 @@ class S3OperationError(MillionSongException):
 
 class DataExtractionError(MillionSongException):
     """Raised when data extraction fails."""
-    
+
     def __init__(self, message: str, file_path: str | None = None, *args, **kwargs):
         self.file_path = file_path
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.file_path:
@@ -47,11 +48,11 @@ class DataExtractionError(MillionSongException):
 
 class DataTransformationError(MillionSongException):
     """Raised when data transformation fails."""
-    
+
     def __init__(self, message: str, dataset_name: str | None = None, *args, **kwargs):
         self.dataset_name = dataset_name
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.dataset_name:
@@ -61,12 +62,12 @@ class DataTransformationError(MillionSongException):
 
 class ArchiveExtractionError(MillionSongException):
     """Raised when archive extraction fails."""
-    
+
     def __init__(self, message: str, archive_path: str | None = None, archive_type: str | None = None, *args, **kwargs):
         self.archive_path = archive_path
         self.archive_type = archive_type
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.archive_path:
@@ -78,12 +79,12 @@ class ArchiveExtractionError(MillionSongException):
 
 class DownloadError(MillionSongException):
     """Raised when file download fails."""
-    
+
     def __init__(self, message: str, url: str | None = None, status_code: int | None = None, *args, **kwargs):
         self.url = url
         self.status_code = status_code
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.url:
@@ -95,12 +96,12 @@ class DownloadError(MillionSongException):
 
 class ValidationError(MillionSongException):
     """Raised when data validation fails."""
-    
+
     def __init__(self, message: str, field: str | None = None, value: str | None = None, *args, **kwargs):
         self.field = field
         self.value = value
         super().__init__(message, *args, **kwargs)
-    
+
     def __str__(self) -> str:
         base_msg = self.message
         if self.field:

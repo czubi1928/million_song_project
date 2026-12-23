@@ -1,4 +1,5 @@
 """Structured logging utilities with context and performance tracking."""
+
 import functools
 import logging
 import time
@@ -151,6 +152,7 @@ def log_performance(logger: StructuredLogger | None = None):
         ... def process_data():
         ...     pass
     """
+
     def decorator(func: Callable) -> Callable:
         nonlocal logger
         if logger is None:
@@ -166,11 +168,7 @@ def log_performance(logger: StructuredLogger | None = None):
             try:
                 result = func(*args, **kwargs)
                 elapsed = time.perf_counter() - start_time
-                logger.info(
-                    f"Completed {func_name}",
-                    duration_seconds=f"{elapsed:.3f}",
-                    status="success"
-                )
+                logger.info(f"Completed {func_name}", duration_seconds=f"{elapsed:.3f}", status="success")
                 return result
             except Exception as e:
                 elapsed = time.perf_counter() - start_time
@@ -179,11 +177,12 @@ def log_performance(logger: StructuredLogger | None = None):
                     duration_seconds=f"{elapsed:.3f}",
                     status="error",
                     error_type=type(e).__name__,
-                    error_message=str(e)
+                    error_message=str(e),
                 )
                 raise
 
         return wrapper
+
     return decorator
 
 
@@ -211,9 +210,7 @@ def log_execution_time(operation: str, logger: StructuredLogger) -> Generator[No
 
 
 def configure_logging(
-    level: int = logging.INFO,
-    format_string: str | None = None,
-    include_timestamp: bool = True
+    level: int = logging.INFO, format_string: str | None = None, include_timestamp: bool = True
 ) -> None:
     """
     Configure logging for the application.
@@ -225,12 +222,8 @@ def configure_logging(
     """
     if format_string is None:
         if include_timestamp:
-            format_string = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+            format_string = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
         else:
-            format_string = '%(name)s - %(levelname)s - %(message)s'
+            format_string = "%(name)s - %(levelname)s - %(message)s"
 
-    logging.basicConfig(
-        level=level,
-        format=format_string,
-        datefmt='%Y-%m-%d %H:%M:%S'
-    )
+    logging.basicConfig(level=level, format=format_string, datefmt="%Y-%m-%d %H:%M:%S")

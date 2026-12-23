@@ -14,15 +14,15 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _check_file_exists(client: 'S3Client', bucket: str, key: str) -> bool:
+def _check_file_exists(client: "S3Client", bucket: str, key: str) -> bool:
     """
     Check if a file exists in S3 bucket.
-    
+
     Args:
         client: Boto3 S3 client instance.
         bucket: Name of the S3 bucket.
         key: Object key to check.
-        
+
     Returns:
         True if file exists, False otherwise.
     """
@@ -31,42 +31,33 @@ def _check_file_exists(client: 'S3Client', bucket: str, key: str) -> bool:
         logger.debug(f"File {key} exists in bucket {bucket}.")
         return True
     except client.exceptions.ClientError as e:
-        if e.response['Error']['Code'] == '404':
+        if e.response["Error"]["Code"] == "404":
             logger.debug(f"File {key} does not exist in bucket {bucket}.")
             return False
-        raise S3OperationError(
-            f"Error checking file existence",
-            bucket=bucket,
-            key=key
-        ) from e
+        raise S3OperationError(f"Error checking file existence", bucket=bucket, key=key) from e
 
 
-def _read_h5_from_s3(client: 'S3Client', bucket: str, key: str) -> io.BytesIO:
+def _read_h5_from_s3(client: "S3Client", bucket: str, key: str) -> io.BytesIO:
     """
     Read HDF5 file from S3 into memory buffer.
-    
+
     Args:
         client: Boto3 S3 client instance.
         bucket: Name of the S3 bucket.
         key: Object key to read.
-        
+
     Returns:
         In-memory buffer containing the HDF5 file.
     """
     s3_object = client.get_object(Bucket=bucket, Key=key)
-    h5_body = s3_object['Body']
+    h5_body = s3_object["Body"]
     return io.BytesIO(h5_body.read())
 
 
-def _write_parquet_to_s3(
-    client: 'S3Client',
-    df: pd.DataFrame,
-    bucket: str,
-    key: str
-) -> None:
+def _write_parquet_to_s3(client: "S3Client", df: pd.DataFrame, bucket: str, key: str) -> None:
     """
     Write DataFrame as Parquet to S3.
-    
+
     Args:
         client: Boto3 S3 client instance.
         df: DataFrame to write.
@@ -74,7 +65,7 @@ def _write_parquet_to_s3(
         key: Object key for the output file.
     """
     buffer = io.BytesIO()
-    df.to_parquet(buffer, engine='pyarrow', index=False)
+    df.to_parquet(buffer, engine="pyarrow", index=False)
     client.put_object(Bucket=bucket, Key=key, Body=buffer.getvalue())
 
 
@@ -102,7 +93,7 @@ def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -
         # Use numpy array for better performance
         data = np.array(obj)
         df = pd.DataFrame(data)
-        
+
         # Vectorized column name transformation
         df.columns = df.columns.str.lower()
 
@@ -112,17 +103,14 @@ def _extract_single_dataset(obj: h5py.Dataset, decoding: str, table_name: str) -
                 "artist_name": "name",
                 "artist_location": "location",
                 "artist_longitude": "longitude",
-                "artist_latitude": "latitude"
+                "artist_latitude": "latitude",
             }
             df = df.rename(columns=column_mapping)
 
         return df
 
     except Exception as e:
-        raise DataTransformationError(
-            f"Error processing dataset",
-            dataset_name=table_name
-        ) from e
+        raise DataTransformationError(f"Error processing dataset", dataset_name=table_name) from e
 
 
 def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list[str], decoding: str) -> pd.DataFrame | None:
@@ -156,10 +144,10 @@ def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list[str], decodi
     for path in datasets:
         if path not in h5_file:
             continue
-            
+
         table_name = path.lstrip("/").replace("/", "_")
         df = _extract_single_dataset(h5_file[path], decoding, table_name)
-        
+
         if df is not None:
             dataframes[table_name] = df
 
@@ -176,12 +164,12 @@ def _extract_and_merge_song_file(h5_file: h5py.File, datasets: list[str], decodi
 
 
 def process_songs_to_parquet(
-    client: 'S3Client',
+    client: "S3Client",
     raw_bucket: str,
     song_keys: list[str],
     staging_bucket: str,
     datasets_to_extract: list[str],
-    decoding: str
+    decoding: str,
 ) -> None:
     """
     Process HDF5 song files from S3 and convert them to Parquet format.
@@ -211,11 +199,11 @@ def process_songs_to_parquet(
         ...     'utf-8'
         ... )
     """
-    logger.info('Starting processing of song dataset files (Merged Output)...')
+    logger.info("Starting processing of song dataset files (Merged Output)...")
 
     for raw_key in song_keys:
         # Determine the base output path for this file
-        output_key = raw_key.rsplit('.', 1)[0] + '.parquet'
+        output_key = raw_key.rsplit(".", 1)[0] + ".parquet"
 
         # Check if output already exists
         if _check_file_exists(client, staging_bucket, output_key):
@@ -225,7 +213,7 @@ def process_songs_to_parquet(
             # Read H5 file from S3
             in_memory_buffer = _read_h5_from_s3(client, raw_bucket, raw_key)
 
-            with h5py.File(in_memory_buffer, 'r') as h5_file:
+            with h5py.File(in_memory_buffer, "r") as h5_file:
                 # Extract and merge datasets
                 final_df = _extract_and_merge_song_file(h5_file, datasets_to_extract, decoding)
 
@@ -236,24 +224,18 @@ def process_songs_to_parquet(
                 # Write to S3
                 _write_parquet_to_s3(client, final_df, staging_bucket, output_key)
                 logger.debug(f"Wrote merged song data for {raw_key} to s3://{staging_bucket}/{output_key}")
-                
+
         except DataTransformationError:
             # Re-raise our custom exceptions
             raise
         except Exception as e:
-            raise DataTransformationError(
-                f'Failed to process file',
-                dataset_name=raw_key
-            ) from e
+            raise DataTransformationError(f"Failed to process file", dataset_name=raw_key) from e
 
     logger.info("Song dataset processing complete.")
 
 
 def process_users_to_parquet_chunked(
-    client: 'S3Client',
-    raw_bucket: str,
-    user_keys: list[str],
-    staging_bucket: str
+    client: "S3Client", raw_bucket: str, user_keys: list[str], staging_bucket: str
 ) -> None:
     """
     Process large user text files from S3 and convert them to Parquet format.
@@ -284,7 +266,7 @@ def process_users_to_parquet_chunked(
         ...     'staging-bucket'
         ... )
     """
-    logger.info('Starting processing of user dataset files via chunking...')
+    logger.info("Starting processing of user dataset files via chunking...")
 
     # Import chunk size from config
     from config import CHUNK_SIZE
@@ -292,21 +274,21 @@ def process_users_to_parquet_chunked(
     for raw_key in user_keys:
         try:
             s3_object = client.get_object(Bucket=raw_bucket, Key=raw_key)
-            body_stream = s3_object['Body']
+            body_stream = s3_object["Body"]
 
             # Use read_csv with optimized parameters
             csv_iterator = pd.read_csv(
                 body_stream,
                 sep="\t",
-                encoding='utf-8',
+                encoding="utf-8",
                 header=None,
                 names=["user_id", "song_id", "play_count"],
                 chunksize=CHUNK_SIZE,
-                engine='c',  # Use faster C engine
-                dtype={'user_id': 'str', 'song_id': 'str', 'play_count': 'int32'}  # Explicit dtypes for performance
+                engine="c",  # Use faster C engine
+                dtype={"user_id": "str", "song_id": "str", "play_count": "int32"},  # Explicit dtypes for performance
             )
 
-            base_output_name = raw_key.rsplit('.', 1)[0]
+            base_output_name = raw_key.rsplit(".", 1)[0]
 
             for chunk_index, df_chunk in enumerate(csv_iterator):
                 if df_chunk.empty:
@@ -326,9 +308,6 @@ def process_users_to_parquet_chunked(
             # Re-raise our custom exceptions
             raise
         except Exception as e:
-            raise DataTransformationError(
-                f"Failed to process user file",
-                dataset_name=raw_key
-            ) from e
+            raise DataTransformationError(f"Failed to process user file", dataset_name=raw_key) from e
 
     logger.info("User dataset processing complete.")
