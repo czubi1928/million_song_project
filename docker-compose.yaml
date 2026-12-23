@@ -12,6 +12,9 @@ x-airflow-common:
     AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
     AIRFLOW__CELERY__BROKER_URL: redis://:@redis:6379/0
     AIRFLOW__CORE__FERNET_KEY: '${AIRFLOW_CORE_FERNET_KEY}'
+    AIRFLOW__CORE__INTERNAL_API_SECRET_KEY: ${AIRFLOW_CORE_INTERNAL_API_SECRET_KEY:?set it in .env, see .env.example}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET_KEY:?set it in .env, see .env.example}
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_API_AUTH_JWT_SECRET:?set it in .env, see .env.example}
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: 'http://airflow-apiserver:8080/execution/'
@@ -149,7 +152,7 @@ services:
     ports:
       - '8088:8088'
     volumes:
-      - ./containers/superset/superset_home:/app/superset_home
+      - superset-volume:/app/superset_home # Superset metadata (users, charts, dashboards)
       - ./data:/app/data
     networks:
       - network
@@ -159,6 +162,7 @@ services:
       ADMIN_USERNAME: ${SUPERSET_USER}
       ADMIN_PASSWORD: ${SUPERSET_PASSWORD}
       ADMIN_EMAIL: ${SUPERSET_EMAIL}
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?set it in .env, see .env.example}
 
   airflow-apiserver:
     <<: *airflow-common
@@ -381,6 +385,7 @@ volumes:
   redis-volume:
   minio-volume:
   dbt-volume:
+  superset-volume:
 
 networks:
   network:

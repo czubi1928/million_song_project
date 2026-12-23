@@ -1,0 +1,225 @@
+dashboard_title: Music Insights Dashboard
+description: null
+css: ''
+slug: null
+certified_by: ''
+certification_details: ''
+published: false
+uuid: f38b1400-f87d-4e6e-b93c-9f24b7ac1b87
+position:
+  CHART-explore-1-1:
+    children: []
+    id: CHART-explore-1-1
+    meta:
+      chartId: 1
+      height: 50
+      sliceName: 🎵 Top 10 Most Played Artists Globally
+      uuid: eb45fa94-c2cf-4abf-a17b-50cf759900df
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FzgwmCmcSWI1PgLF4W2ip
+    type: CHART
+  CHART-explore-2-1:
+    children: []
+    id: CHART-explore-2-1
+    meta:
+      chartId: 2
+      height: 50
+      sliceName: 📍 Artist Popularity Map
+      uuid: 5f16f470-10bf-484e-91f4-bd27cb82c802
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-KdunGLVYCydv77yJb1enp
+    type: CHART
+  CHART-explore-4-1:
+    children: []
+    id: CHART-explore-4-1
+    meta:
+      chartId: 4
+      height: 50
+      sliceName: 🎼 Song Characteristics Correlation
+      uuid: ca07e430-77b2-4bfd-afb9-35082f04bb5f
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-KdunGLVYCydv77yJb1enp
+    type: CHART
+  CHART-explore-5-1:
+    children: []
+    id: CHART-explore-5-1
+    meta:
+      chartId: 5
+      height: 50
+      sliceName: 👥 Active Users Distribution
+      uuid: ad89ab54-3d52-4d41-97dc-be107fc45a6f
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-KdunGLVYCydv77yJb1enp
+    type: CHART
+  CHART-explore-6-1:
+    children: []
+    id: CHART-explore-6-1
+    meta:
+      chartId: 6
+      height: 50
+      sliceName: 🎵 Top 10 Most Played Songs Globally
+      uuid: 8d1ed40c-0cdb-453a-a7fb-b2b5db2117fc
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FzgwmCmcSWI1PgLF4W2ip
+    type: CHART
+  CHART-explore-7-1:
+    children: []
+    id: CHART-explore-7-1
+    meta:
+      chartId: 7
+      height: 50
+      sliceName: 🕒 Global Play Volume by Year
+      uuid: 508981c4-e8f3-4f7f-981a-789ffcd62778
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-WzFiCnGSRdyZhmP0tW1eN
+    type: CHART
+  DASHBOARD_VERSION_KEY: v2
+  DIVIDER-cE86JSlA4IIOMMu3UFaX0:
+    children: []
+    id: DIVIDER-cE86JSlA4IIOMMu3UFaX0
+    meta: {}
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: DIVIDER
+  GRID_ID:
+    children:
+    - DIVIDER-cE86JSlA4IIOMMu3UFaX0
+    - ROW-FzgwmCmcSWI1PgLF4W2ip
+    - ROW-KdunGLVYCydv77yJb1enp
+    id: GRID_ID
+    parents:
+    - ROOT_ID
+    type: GRID
+  HEADER_ID:
+    id: HEADER_ID
+    meta:
+      text: Music Insights Dashboard
+    type: HEADER
+  ROOT_ID:
+    children:
+    - GRID_ID
+    id: ROOT_ID
+    type: ROOT
+  ROW-FzgwmCmcSWI1PgLF4W2ip:
+    children:
+    - CHART-explore-1-1
+    - CHART-explore-6-1
+    - CHART-explore-7-1
+    id: ROW-FzgwmCmcSWI1PgLF4W2ip
+    meta:
+      '0': ROOT_ID
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  ROW-KdunGLVYCydv77yJb1enp:
+    children:
+    - CHART-explore-5-1
+    - CHART-explore-4-1
+    - CHART-explore-2-1
+    id: ROW-KdunGLVYCydv77yJb1enp
+    meta:
+      '0': ROOT_ID
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+metadata:
+  chart_configuration:
+    '1':
+      id: 1
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 2
+        - 4
+        - 5
+        - 6
+        - 7
+    '4':
+      id: 4
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 5
+        - 6
+        - 7
+    '5':
+      id: 5
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 4
+        - 6
+        - 7
+    '6':
+      id: 6
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 4
+        - 5
+        - 7
+    '7':
+      id: 7
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 1
+        - 2
+        - 4
+        - 5
+        - 6
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope:
+    - 1
+    - 2
+    - 4
+    - 5
+    - 6
+    - 7
+  map_label_colors:
+    SUM(play_count): '#1FA8C9'
+    round(AVG(loudness), 2): '#1FA8C9'
+  color_scheme: ''
+  refresh_frequency: 0
+  color_scheme_domain: []
+  expanded_slices: {}
+  label_colors: {}
+  shared_label_colors:
+  - SUM(play_count)
+  timed_refresh_immune_slices: []
+  cross_filters_enabled: true
+  default_filters: '{}'
+version: 1.0.0

@@ -436,6 +436,6 @@ dashboard_files/
 /logs/
 /.git/
 ./containers/airflow/entrypoint.sh
-/containers/superset/superset_home/.bash_history
+/containers/superset/superset_home/
 /dbt/.user.yml
 /dbt/package-lock.yml

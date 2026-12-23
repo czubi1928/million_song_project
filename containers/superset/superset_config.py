@@ -1,3 +1,5 @@
+import os
+
 FEATURE_FLAGS = {
     "ENABLE_TEMPLATE_PROCESSING": True,
 }
@@ -6,4 +8,4 @@ FEATURE_FLAGS = {
 # ]
 
 ENABLE_PROXY_FIX = True
-SECRET_KEY = "***REMOVED***"
+SECRET_KEY = os.environ["SUPERSET_SECRET_KEY"]
