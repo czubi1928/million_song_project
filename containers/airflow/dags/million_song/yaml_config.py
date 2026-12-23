@@ -1,4 +1,5 @@
 """YAML configuration loader with environment override support."""
+
 import os
 from pathlib import Path
 from typing import Any
@@ -42,7 +43,7 @@ class YAMLConfig:
             ConfigurationError: If YAML is invalid.
         """
         try:
-            with self.config_path.open('r', encoding='utf-8') as f:
+            with self.config_path.open("r", encoding="utf-8") as f:
                 self._config = yaml.safe_load(f) or {}
         except yaml.YAMLError as e:
             raise ConfigurationError(f"Invalid YAML in config file: {e}") from e
@@ -72,7 +73,7 @@ class YAMLConfig:
             1000000
         """
         # Split key by dots for nested access
-        keys = key.split('.')
+        keys = key.split(".")
         value = self._config
 
         try:
@@ -90,7 +91,7 @@ class YAMLConfig:
         if env_value is not None:
             # Try to convert to the same type as the config value
             if isinstance(value, bool):
-                return env_value.lower() in ('true', '1', 'yes', 'on')
+                return env_value.lower() in ("true", "1", "yes", "on")
             elif isinstance(value, int):
                 return int(env_value)
             elif isinstance(value, float):
@@ -174,7 +175,7 @@ def load_yaml_config(config_path: str | Path | None = None, reload: bool = False
     if _yaml_config is None or reload:
         if config_path is None:
             # Default to config.yaml in the same directory as this file
-            config_path = Path(__file__).parent / 'config.yaml'
+            config_path = Path(__file__).parent / "config.yaml"
 
         _yaml_config = YAMLConfig(config_path)
 

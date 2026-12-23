@@ -38,7 +38,7 @@ def _extract_zip(file_path: str | Path, destination: str | Path) -> None:
     Raises:
         zipfile.BadZipFile: If there's an error reading the zip file.
     """
-    with zipfile.ZipFile(file_path, 'r') as zip_ref:
+    with zipfile.ZipFile(file_path, "r") as zip_ref:
         zip_ref.extractall(path=destination)
 
 
@@ -62,17 +62,17 @@ def get_filename_from_url(url: str) -> str:
         >>> get_filename_from_url('http://example.com/path/to/')
         ''
     """
-    logger.debug(f'Extracting filename from URL: {url}')
+    logger.debug(f"Extracting filename from URL: {url}")
 
     try:
         parsed_url = urlparse(url)
         # Use Path for cleaner path operations
         filename = Path(parsed_url.path).name
-        logger.debug(f'Extracted filename: {filename}')
+        logger.debug(f"Extracted filename: {filename}")
         return filename
     except Exception as e:
-        logger.warning(f'An error occurred processing URL: {e}')
-        return 'unknown'
+        logger.warning(f"An error occurred processing URL: {e}")
+        return "unknown"
 
 
 def download_dataset(url: str, name: str, path: str | Path) -> None:
@@ -118,7 +118,7 @@ def download_dataset(url: str, name: str, path: str | Path) -> None:
         file_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Open the file in binary write mode and save the content
-        with file_path.open('wb') as file:
+        with file_path.open("wb") as file:
             for chunk in response.iter_content(chunk_size=8192):
                 if chunk:  # Filter out keep-alive chunks
                     file.write(chunk)
@@ -126,15 +126,10 @@ def download_dataset(url: str, name: str, path: str | Path) -> None:
         logger.info(f'File "{name}" downloaded successfully!')
     except requests.exceptions.RequestException as e:
         raise DownloadError(
-            f'Failed to download file "{name}"',
-            url=url,
-            status_code=getattr(e.response, 'status_code', None)
+            f'Failed to download file "{name}"', url=url, status_code=getattr(e.response, "status_code", None)
         ) from e
     except IOError as e:
-        raise DownloadError(
-            f'Failed to write file "{name}" to {file_path}',
-            url=url
-        ) from e
+        raise DownloadError(f'Failed to write file "{name}" to {file_path}', url=url) from e
     except Exception as e:
         raise DownloadError(f'Unexpected error downloading file "{name}"', url=url) from e
 
@@ -187,29 +182,25 @@ def extract_archive(name: str, folder: str | Path, path: str | Path) -> None:
         case ArchiveType.ZIP:
             extractor = _extract_zip
         case _:
-            logger.warning(f'Unsupported archive type: {archive_type}')
+            logger.warning(f"Unsupported archive type: {archive_type}")
             return
 
     try:
         extractor(path, folder)
-        logger.info('File extracted successfully!')
+        logger.info("File extracted successfully!")
     except FileNotFoundError as e:
         raise ArchiveExtractionError(
-            f'Archive file "{name}" not found',
-            archive_path=str(path),
-            archive_type=str(archive_type)
+            f'Archive file "{name}" not found', archive_path=str(path), archive_type=str(archive_type)
         ) from e
     except (tarfile.ReadError, zipfile.BadZipFile) as e:
         raise ArchiveExtractionError(
             f'Error extracting "{name}": Invalid or corrupted archive',
             archive_path=str(path),
-            archive_type=str(archive_type)
+            archive_type=str(archive_type),
         ) from e
     except Exception as e:
         raise ArchiveExtractionError(
-            f'Unexpected error during extraction of "{name}"',
-            archive_path=str(path),
-            archive_type=str(archive_type)
+            f'Unexpected error during extraction of "{name}"', archive_path=str(path), archive_type=str(archive_type)
         ) from e
 
 
@@ -238,7 +229,7 @@ def find_files_to_upload(folder: str | Path) -> dict[str, str]:
     file_paths: dict[str, str] = {}
 
     # Use pathlib's rglob for recursive file search
-    for file_path in folder_path.rglob('*'):
+    for file_path in folder_path.rglob("*"):
         if file_path.is_file():
             # Flatten structure: target_prefix/filename
             object_path = f"{target_prefix}/{file_path.name}"

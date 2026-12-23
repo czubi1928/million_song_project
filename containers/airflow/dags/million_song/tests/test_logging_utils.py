@@ -1,4 +1,5 @@
 """Tests for structured logging utilities."""
+
 import logging
 
 import pytest
@@ -51,10 +52,7 @@ class TestStructuredLogger:
         logger.add_context(global_key="global_value")
 
         with logger.context_manager(temp_key="temp_value"):
-            assert logger.context == {
-                "global_key": "global_value",
-                "temp_key": "temp_value"
-            }
+            assert logger.context == {"global_key": "global_value", "temp_key": "temp_value"}
 
         # After context manager, temp_key should be gone
         assert logger.context == {"global_key": "global_value"}

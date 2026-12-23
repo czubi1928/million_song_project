@@ -54,7 +54,7 @@ def _ensure_temp_directory(temp_dir: Path | str) -> None:
     logger.info(f"Ensured temporary directory exists: {temp_path}")
 
 
-def _should_skip_processing(client: 'S3Client', bucket_name: str, dataset_name: str, operation: str) -> bool:
+def _should_skip_processing(client: "S3Client", bucket_name: str, dataset_name: str, operation: str) -> bool:
     """
     Check if processing should be skipped based on existing files in bucket.
 
@@ -70,8 +70,7 @@ def _should_skip_processing(client: 'S3Client', bucket_name: str, dataset_name: 
     file_count = count_files_in_bucket(client, bucket_name, dataset_name)
     if file_count > 0:
         logger.info(
-            f'Found {file_count} files for "{dataset_name}" in "{bucket_name}" bucket. '
-            f'Skipping {operation}.'
+            f'Found {file_count} files for "{dataset_name}" in "{bucket_name}" bucket. ' f"Skipping {operation}."
         )
         return True
     return False
@@ -98,15 +97,15 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
 
 # --- DAG: million_song_dag ---
 @dag(
-    dag_id='million_song_dag',  # Unique DAG ID for Airflow UI
-    schedule='@once',  # Static demo data - no recurring schedule needed
+    dag_id="million_song_dag",  # Unique DAG ID for Airflow UI
+    schedule="@once",  # Static demo data - no recurring schedule needed
     # NOTE: '@once' is appropriate here because the Million Song Dataset and Taste Profile
     # data are static historical snapshots. No new data arrives, so scheduled runs would
     # reprocess identical data without benefit. Production pipelines with live data would
     # use '@daily' or '@hourly' with incremental loading logic to process only new records.
     catchup=False,  # Prevents backfilling of historical runs
     dagrun_timeout=None,
-    tags=['million-song', 'lakehouse', 'elt', 'minio', 'duckdb', 'dbt', 'parquet'],
+    tags=["million-song", "lakehouse", "elt", "minio", "duckdb", "dbt", "parquet"],
     is_paused_upon_creation=False,  # Automatically unpause DAG on startup
     doc_md="""
     ### Million Song Dataset - Lakehouse ELT Pipeline
@@ -157,10 +156,10 @@ def _cleanup_temp_directory(temp_dir: Path | str) -> None:
     - Chunked processing: Handles large user data files with memory-efficient streaming
     - Data quality testing: 27+ dbt tests validate schema, relationships, and business rules
     - Auto-generated documentation: dbt docs provide searchable data catalog with lineage
-    """
+    """,
 )
 def million_song_dag():
-    @task(task_id='create_buckets')
+    @task(task_id="create_buckets")
     def create_buckets_task():
         """
         Create raw and staging buckets in MinIO object storage.
@@ -178,16 +177,16 @@ def million_song_dag():
             config.STAGING_BUCKET_NAME.
         """
 
-        logger.info('Starting task for creating buckets...')
+        logger.info("Starting task for creating buckets...")
 
         client = create_client()
 
         for bucket_name in [raw_bucket_name, staging_bucket_name]:
             create_bucket(client, bucket_name)
 
-        logger.info('Task for creating buckets completed!')
+        logger.info("Task for creating buckets completed!")
 
-    @task(task_id='extract_datasets')
+    @task(task_id="extract_datasets")
     def extract_datasets_task():
         """
         Download, extract, and upload Million Song datasets to raw bucket.
@@ -211,7 +210,7 @@ def million_song_dag():
             Uses temporary directory defined in config.TEMP_DATA_DIR.
         """
 
-        logger.info('Starting task for extracting datasets...')
+        logger.info("Starting task for extracting datasets...")
 
         client = create_client()
 
@@ -222,7 +221,7 @@ def million_song_dag():
             logger.info(f'Downloading, extracting and uploading "{dataset_name}" dataset...')
 
             # Check if something already exists in the bucket
-            if _should_skip_processing(client, raw_bucket_name, dataset_name, 'download and extraction'):
+            if _should_skip_processing(client, raw_bucket_name, dataset_name, "download and extraction"):
                 continue
 
             filename = get_filename_from_url(dataset_url)
@@ -245,7 +244,7 @@ def million_song_dag():
                 try:
                     file_path.unlink()
                 except OSError as e:
-                    logger.warning(f'Error deleting archive {file_path}: {e}')
+                    logger.warning(f"Error deleting archive {file_path}: {e}")
 
             # Find extracted files and upload to "s3" bucket
             files_to_upload = find_files_to_upload(file_folder)
@@ -256,9 +255,9 @@ def million_song_dag():
         # Clean up temporary directory
         _cleanup_temp_directory(temp_data_dir)
 
-        logger.info('Task for extracting datasets completed!')
+        logger.info("Task for extracting datasets completed!")
 
-    @task(task_id='transform_raw_files_to_parquet')
+    @task(task_id="transform_raw_files_to_parquet")
     def transform_raw_files_to_parquet_task():
         """
         Transform raw HDF5 and text files to Parquet format in staging bucket.
@@ -281,7 +280,7 @@ def million_song_dag():
             Uses datasets defined in config.H5_DATASETS_TO_PROCESS.
         """
 
-        logger.info('Starting task for transforming files to Parquet...')
+        logger.info("Starting task for transforming files to Parquet...")
 
         client = create_client()
 
@@ -289,10 +288,10 @@ def million_song_dag():
         _ensure_temp_directory(temp_data_dir)
 
         # Check if something already exists in the bucket
-        dataset_name = 'song_dataset'
+        dataset_name = "song_dataset"
         logger.info(f'Processing "{dataset_name}" dataset...')
 
-        if _should_skip_processing(client, staging_bucket_name, dataset_name, 'transforming'):
+        if _should_skip_processing(client, staging_bucket_name, dataset_name, "transforming"):
             return
 
         song_keys, user_keys = find_files_in_bucket(client, raw_bucket_name)
@@ -305,7 +304,7 @@ def million_song_dag():
                 song_keys=song_keys,
                 staging_bucket=staging_bucket_name,
                 datasets_to_extract=datasets_to_extract,
-                decoding='utf-8'
+                decoding="utf-8",
             )
         else:
             logger.warning("No song files found to process.")
@@ -313,10 +312,7 @@ def million_song_dag():
         # Process the user (.txt) files
         if user_keys:
             process_users_to_parquet_chunked(
-                client=client,
-                raw_bucket=raw_bucket_name,
-                user_keys=user_keys,
-                staging_bucket=staging_bucket_name
+                client=client, raw_bucket=raw_bucket_name, user_keys=user_keys, staging_bucket=staging_bucket_name
             )
         else:
             logger.warning("No user files found to process.")
@@ -324,9 +320,9 @@ def million_song_dag():
         # Clean up temporary directory
         _cleanup_temp_directory(temp_data_dir)
 
-        logger.info('Task for transforming files to Parquet completed!')
+        logger.info("Task for transforming files to Parquet completed!")
 
-    @task.bash(task_id='prepare_dbt_environment')
+    @task.bash(task_id="prepare_dbt_environment")
     def prepare_dbt_environment_task() -> str:
         """
         Install dbt dependencies from packages.yml.
@@ -340,9 +336,9 @@ def million_song_dag():
         Note:
             Uses dbt project directory and profile from config.DBT_PART_COMMAND.
         """
-        return f'dbt deps {dbt_part_command}'
+        return f"dbt deps {dbt_part_command}"
 
-    @task.bash(task_id='create_dim_artists_table', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="create_dim_artists_table", retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_artists_table_task() -> str:
         """
         Create dim_artists dimension table using dbt.
@@ -358,9 +354,9 @@ def million_song_dag():
             Retries up to 3 times with 1-minute delay on failure.
             Uses DuckDB to query Parquet files directly from MinIO.
         """
-        return f'dbt run --select dim_artists {dbt_part_command}'
+        return f"dbt run --select dim_artists {dbt_part_command}"
 
-    @task.bash(task_id='create_dim_songs_table', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="create_dim_songs_table", retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_songs_table_task() -> str:
         """
         Create dim_songs dimension table using dbt.
@@ -376,9 +372,9 @@ def million_song_dag():
             Retries up to 3 times with 1-minute delay on failure.
             Uses DuckDB to query Parquet files directly from MinIO.
         """
-        return f'dbt run --select dim_songs {dbt_part_command}'
+        return f"dbt run --select dim_songs {dbt_part_command}"
 
-    @task.bash(task_id='create_dim_users_table', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="create_dim_users_table", retries=3, retry_delay=timedelta(minutes=1))
     def create_dim_users_table_task() -> str:
         """
         Create dim_users dimension table using dbt.
@@ -394,9 +390,9 @@ def million_song_dag():
             Retries up to 3 times with 1-minute delay on failure.
             Uses DuckDB to query Parquet files directly from MinIO.
         """
-        return f'dbt run --select dim_users {dbt_part_command}'
+        return f"dbt run --select dim_users {dbt_part_command}"
 
-    @task.bash(task_id='create_fact_plays_table', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="create_fact_plays_table", retries=3, retry_delay=timedelta(minutes=1))
     def create_fact_plays_table_task() -> str:
         """
         Create fact_plays fact table using dbt.
@@ -414,9 +410,9 @@ def million_song_dag():
             Uses DuckDB to query Parquet files directly from MinIO.
             Depends on dimension tables being created first.
         """
-        return f'dbt run --select fact_plays {dbt_part_command}'
+        return f"dbt run --select fact_plays {dbt_part_command}"
 
-    @task.bash(task_id='test_data_quality', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="test_data_quality", retries=3, retry_delay=timedelta(minutes=1))
     def test_data_quality_task() -> str:
         """
         Run dbt data quality tests on all models.
@@ -438,9 +434,9 @@ def million_song_dag():
             Retries up to 3 times with 1-minute delay on failure.
             Tests are defined in dbt schema.yml files.
         """
-        return f'dbt test {dbt_part_command}'
+        return f"dbt test {dbt_part_command}"
 
-    @task.bash(task_id='create_dbt_docs', retries=3, retry_delay=timedelta(minutes=1))
+    @task.bash(task_id="create_dbt_docs", retries=3, retry_delay=timedelta(minutes=1))
     def create_dbt_docs_task() -> str:
         """
         Generate dbt documentation with data lineage and catalog.
@@ -460,7 +456,7 @@ def million_song_dag():
             Documentation can be viewed by running 'dbt docs serve'.
             Outputs to target/ directory in dbt project.
         """
-        return f'dbt docs generate {dbt_part_command}'
+        return f"dbt docs generate {dbt_part_command}"
 
     chain(
         create_buckets_task(),

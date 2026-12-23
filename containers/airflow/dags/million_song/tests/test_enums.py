@@ -1,4 +1,5 @@
 """Tests for enumerations."""
+
 import pytest
 
 from ..enums import ArchiveType, DatasetType, FileExtension, S3BucketType
@@ -33,17 +34,17 @@ class TestArchiveType:
 
     def test_from_filename_tar_gz(self):
         """Test from_filename with tar.gz file."""
-        result = ArchiveType.from_filename('data.tar.gz')
+        result = ArchiveType.from_filename("data.tar.gz")
         assert result == ArchiveType.TAR_GZ
 
     def test_from_filename_zip(self):
         """Test from_filename with zip file."""
-        result = ArchiveType.from_filename('data.zip')
+        result = ArchiveType.from_filename("data.zip")
         assert result == ArchiveType.ZIP
 
     def test_from_filename_unknown(self):
         """Test from_filename with unknown extension."""
-        result = ArchiveType.from_filename('data.txt')
+        result = ArchiveType.from_filename("data.txt")
         assert result is None
 
 
