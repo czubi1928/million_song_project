@@ -286,7 +286,8 @@ Star schema centered on song play events with dimensions for songs, artists, and
    cd million_song_project
    ```
 
-2. **Create your `.env` file** and replace the placeholder values in it
+2. **Create your `.env` file** and replace the placeholder values in it (the comments in the file show how to generate
+   the keys)
    ```bash
    cp .env.example .env
    ```
@@ -299,7 +300,8 @@ Star schema centered on song play events with dimensions for songs, artists, and
 4. **Access web interfaces** (all credentials are set in the `.env` file)
     - **Airflow UI**: http://localhost:8080 (default: airflow/airflow)
     - **MinIO Console**: http://localhost:9001
-    - **Superset**: http://localhost:8088
+    - **Superset**: http://localhost:8088 - the "Music Insights Dashboard" is imported on the first start and shows data
+      after the pipeline has finished
     - **dbt Docs**: http://localhost:8081 - Auto-generated data catalog with table descriptions, column lineage, and
       data quality test results
 

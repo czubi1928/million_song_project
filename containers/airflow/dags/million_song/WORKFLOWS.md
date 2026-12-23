@@ -2,7 +2,9 @@
 
 ## Overview
 
-This project includes 6 comprehensive GitHub Actions workflows for CI/CD, code quality, security, and automation.
+> **Note:** The active CI pipeline is `.github/workflows/ci.yml` in the repository root. It runs on pushes and pull
+> requests to `master`. The six workflows described below are templates in this folder. GitHub runs workflows only from
+> the repository root, so they do not run, and their `main` and `develop` branches do not exist in this repository.
 
 ## Workflows
 
