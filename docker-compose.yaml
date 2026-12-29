@@ -64,7 +64,7 @@ services:
     image: postgres:15.14
     restart: always
     ports:
-      - "${POSTGRES_PORT}:${POSTGRES_PORT}"
+      - "127.0.0.1:${POSTGRES_PORT}:${POSTGRES_PORT}"
     volumes:
       - postgres-volume:/var/lib/postgresql/data
     networks:
@@ -105,8 +105,8 @@ services:
       context: ./containers/minio
       dockerfile: Dockerfile
     ports:
-      - "9000:9000" # S3 API Port
-      - "9001:9001" # MinIO Console (Web UI)
+      - "127.0.0.1:9000:9000" # S3 API Port
+      - "127.0.0.1:9001:9001" # MinIO Console (Web UI)
     volumes:
       - minio-volume:/data # Persistent storage for MinIO buckets and objects
     networks:
@@ -136,7 +136,7 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
       MINIO_ENDPOINT_URL: ${MINIO_ENDPOINT}
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     volumes:
       - ./dbt:/usr/src/dbt/dbt_project
       - ./logs/dbt:/root/.dbt/logs
@@ -155,7 +155,7 @@ services:
       context: ./containers/superset
       dockerfile: Dockerfile
     ports:
-      - '8088:8088'
+      - '127.0.0.1:8088:8088'
     volumes:
       - superset-volume:/app/superset_home # Superset metadata (users, charts, dashboards)
       - ./data:/app/data
@@ -173,7 +173,7 @@ services:
     <<: *airflow-common
     command: api-server
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     healthcheck:
       test: [ "CMD", "curl", "--fail", "http://localhost:8080/api/v2/version" ]
       interval: 30s
@@ -372,7 +372,7 @@ services:
     profiles:
       - flower
     ports:
-      - "5555:5555"
+      - "127.0.0.1:5555:5555"
     healthcheck:
       test: [ "CMD", "curl", "--fail", "http://localhost:5555/" ]
       interval: 30s
