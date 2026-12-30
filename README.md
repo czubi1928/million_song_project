@@ -336,7 +336,9 @@ requests:
 - **dbt:** connection check, compile and parse
 - **Full pipeline from a fresh clone:** starts all services with `.env.example`, waits until the DAG has finished on a
   small sample dataset, and checks the warehouse tables, the Superset charts and the dbt docs
-- **Security:** Trivy scan of the pipeline code
+- **Security:** gitleaks scan of the whole Git history for secrets, and a Trivy scan of the pipeline code
+
+To also stop secrets before a commit, run `pip install pre-commit` and `pre-commit install` once after cloning.
 
 The [test documentation](containers/airflow/dags/million_song/tests/README.md) explains how to run the tests and gives
 the measured coverage.

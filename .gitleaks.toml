@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# The default rules miss simple passwords, so environment files are blocked by name
+[[rules]]
+id = "env-file"
+description = "Environment files hold real credentials. Commit only .env.example"
+path = '''(^|/)\.env(\.[^/]+)?$'''
+
+[[rules.allowlists]]
+paths = ['''(^|/)\.env\.example$''']

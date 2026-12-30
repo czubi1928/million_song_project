@@ -439,3 +439,10 @@ dashboard_files/
 /containers/superset/superset_home/
 /dbt/.user.yml
 /dbt/package-lock.yml
+
+# Local databases and keys
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
